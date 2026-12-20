@@ -64,15 +64,136 @@
     });
   }
   if (form && status) {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      if (!form.reportValidity()) return;
+    var checkoutEndpoint = "https://zkptfqvvsbubabzxmemv.supabase.co/functions/v1/submit-vehicle-request";
+    var web3FormsEndpoint = "https://api.web3forms.com/submit";
+    var web3FormsAccessKey = "41b3b862-155d-4be7-87a5-ec2e3acf5f34";
+    var checkoutButton = form.querySelector('button[type="submit"]');
+    var checkoutButtonLabel = checkoutButton ? checkoutButton.innerHTML : "";
+    var isSubmittingVehicleRequest = false;
+
+    function setVehicleStatus(message, kind) {
+      status.textContent = message;
       status.hidden = false;
-      status.textContent = "Your details are complete in this form. A vehicle-search request has not been sent from this page. Report availability, record coverage and final price should be confirmed before an order is placed.";
+      status.classList.toggle("is-error", kind === "error");
       status.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "nearest"
       });
+    }
+
+    function makeRequestId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return window.crypto.randomUUID();
+      }
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+        var r = Math.random() * 16 | 0;
+        return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+      });
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      if (isSubmittingVehicleRequest || !form.reportValidity()) return;
+
+      var country = countrySelect ? countrySelect.value.trim() : "";
+      var identifierInput = document.getElementById("vehicle-id");
+      var identifierSelect = document.getElementById("lookup-kind");
+      var vehicleTypeSelect = document.getElementById("vehicle-type");
+      var vehicleIdentifier = identifierInput ? identifierInput.value.trim().toUpperCase() : "";
+      var identifierType = identifierSelect ? identifierSelect.value : "unsure";
+      var vehicleType = vehicleTypeSelect ? vehicleTypeSelect.value : "Car";
+
+      if (!form.dataset.requestId) form.dataset.requestId = makeRequestId();
+      var requestId = form.dataset.requestId;
+
+      isSubmittingVehicleRequest = true;
+      if (checkoutButton) {
+        checkoutButton.disabled = true;
+        checkoutButton.setAttribute("aria-busy", "true");
+        checkoutButton.textContent = "Submitting your request…";
+      }
+      setVehicleStatus("Submitting your vehicle details securely…");
+
+      try {
+        // Save the request first, so the business has a record before checkout.
+        var requestResponse = await fetch(checkoutEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            country: country,
+            vehicleIdentifier: vehicleIdentifier,
+            identifierType: identifierType,
+            vehicleType: vehicleType,
+            requestId: requestId,
+            website: ""
+          })
+        });
+        var requestResult = await requestResponse.json().catch(function () { return null; });
+        if (!requestResponse.ok || !requestResult || requestResult.success !== true ||
+            typeof requestResult.requestReference !== "string" ||
+            typeof requestResult.checkoutUrl !== "string") {
+          throw new Error("request_save_failed");
+        }
+
+        var checkoutUrl = new URL(requestResult.checkoutUrl);
+        if (checkoutUrl.protocol !== "https:" || checkoutUrl.hostname !== "whop.com") {
+          throw new Error("invalid_checkout_url");
+        }
+
+        var submittedAt = new Date().toISOString();
+        var message = [
+          "New Vero Vin Global vehicle report request",
+          "",
+          "Request reference: " + requestResult.requestReference,
+          "Vehicle country / market: " + country,
+          "Registration number / VIN: " + vehicleIdentifier,
+          "Identifier type: " + identifierType,
+          "Vehicle type: " + vehicleType,
+          "Payment status: Pending",
+          "Submitted (UTC): " + submittedAt,
+          "Checkout URL: " + checkoutUrl.toString()
+        ].join("\n");
+
+        // Web3Forms accepts JSON and custom fields; do not redirect until it confirms success.
+        var emailResponse = await fetch(web3FormsEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: web3FormsAccessKey,
+            subject: "New Vero Vin Global Request — " + requestResult.requestReference,
+            from_name: "Vero Vin Global Website",
+            message: message,
+            "Request reference": requestResult.requestReference,
+            "Vehicle country / market": country,
+            "Registration number / VIN": vehicleIdentifier,
+            "Identifier type": identifierType,
+            "Vehicle type": vehicleType,
+            "Payment status": "Pending",
+            "Submitted (UTC)": submittedAt,
+            "Checkout URL": checkoutUrl.toString(),
+            botcheck: false
+          })
+        });
+        var emailResult = await emailResponse.json().catch(function () { return null; });
+        if (!emailResponse.ok || !emailResult || emailResult.success !== true) {
+          throw new Error("notification_failed");
+        }
+
+        setVehicleStatus("Your request has been received. Opening secure checkout…");
+        if (checkoutButton) checkoutButton.textContent = "Request received ✓";
+        window.setTimeout(function () {
+          window.location.assign(checkoutUrl.toString());
+        }, 900);
+      } catch (error) {
+        console.error("Vehicle request submission could not be completed.");
+        setVehicleStatus("We couldn't complete your request. Please check your connection and try again. You won't be redirected to payment until your request is submitted successfully.", "error");
+        isSubmittingVehicleRequest = false;
+        if (checkoutButton) {
+          checkoutButton.disabled = false;
+          checkoutButton.removeAttribute("aria-busy");
+          checkoutButton.innerHTML = checkoutButtonLabel;
+        }
+      }
     });
   }
 
