@@ -258,29 +258,38 @@
           throw new Error("Your enquiry could not be submitted. Please try again.");
         }
 
-        // Email notification is best-effort; a saved enquiry remains visible in the owner workspace.
-        try {
-          await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-              access_key: enquiryWeb3Key,
-              subject: "Vero Vin Global Enquiry — " + saveResult.requestReference,
-              from_name: "Vero Vin Global Website",
-              name: name,
-              email: email,
-              replyto: email,
-              topic: topic,
-              message: message,
-              "Enquiry reference": saveResult.requestReference,
-              botcheck: false
-            })
-          });
-        } catch (notificationError) {
-          console.warn("Email notification was not completed; the saved enquiry remains in the owner workspace.");
+        // A trap hit is deliberately treated as accepted, without storing or emailing spam.
+        var isTrapSubmission = saveResult.requestReference === "VVG-RECEIVED";
+        if (!isTrapSubmission) {
+          try {
+            var notificationResponse = await fetch("https://api.web3forms.com/submit", {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify({
+                access_key: enquiryWeb3Key,
+                subject: "Vero Vin Global Enquiry — " + saveResult.requestReference,
+                from_name: "Vero Vin Global Website",
+                name: name,
+                email: email,
+                replyto: email,
+                topic: topic,
+                message: message,
+                "Enquiry reference": saveResult.requestReference,
+                botcheck: false
+              })
+            });
+            var notificationResult = await notificationResponse.json().catch(function () { return null; });
+            if (!notificationResponse.ok || !notificationResult || notificationResult.success !== true) {
+              console.warn("Email notification was not completed; the saved enquiry remains in the owner workspace.");
+            }
+          } catch (notificationError) {
+            console.warn("Email notification was not completed; the saved enquiry remains in the owner workspace.");
+          }
         }
 
-        contactStatus.textContent = "Thank you. Your enquiry has been received. Reference: " + saveResult.requestReference;
+        contactStatus.textContent = isTrapSubmission
+          ? "Thank you. Your enquiry has been received."
+          : "Thank you. Your enquiry has been received. Reference: " + saveResult.requestReference;
         contactForm.reset();
         if (contactButton) contactButton.textContent = "Enquiry received ✓";
       } catch (error) {
