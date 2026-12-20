@@ -1,0 +1,172 @@
+name: Site integrity checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  site-audit:
+    name: JavaScript, links and SEO
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out website
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check script.js
+          node --check ownership-controls.js
+
+      - name: Validate pages, local references and sitemap
+        run: |
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse, unquote
+          import xml.etree.ElementTree as ET
+          import sys
+
+          root = Path(".")
+          files = {p.as_posix() for p in root.rglob("*") if p.is_file()
+                   and ".git" not in p.parts
+                   and ".github" not in p.parts}
+          html_pages = sorted(p for p in files if p.endswith(".html"))
+          problems = []
+          page_info = {}
+
+          class PageParser(HTMLParser):
+              def __init__(self):
+                  super().__init__(convert_charrefs=True)
+                  self.ids = set()
+                  self.refs = []
+                  self.title = False
+                  self.description = False
+                  self.viewport = False
+                  self.lang = False
+                  self.noindex = False
+                  self.in_title = False
+                  self.title_text = ""
+
+              def handle_starttag(self, tag, attrs):
+                  a = dict(attrs)
+                  if tag == "html":
+                      self.lang = bool(a.get("lang"))
+                  if a.get("id"):
+                      if a["id"] in self.ids:
+                          problems.append(f"Duplicate id {a['id']!r} in {current_page}")
+                      self.ids.add(a["id"])
+                  for attr in ("href", "src"):
+                      value = a.get(attr, "").strip()
+                      if value:
+                          self.refs.append(value)
+                  if tag == "meta":
+                      name = (a.get("name") or "").lower()
+                      if name == "description" and a.get("content", "").strip():
+                          self.description = True
+                      if name == "viewport":
+                          self.viewport = True
+                      if name == "robots" and "noindex" in (a.get("content") or "").lower():
+                          self.noindex = True
+                  if tag == "title":
+                      self.in_title = True
+
+              def handle_endtag(self, tag):
+                  if tag == "title":
+                      self.in_title = False
+
+              def handle_data(self, data):
+                  if self.in_title and data.strip():
+                      self.title = True
+                      self.title_text += data.strip()
+
+          for current_page in html_pages:
+              source = Path(current_page).read_text(encoding="utf-8")
+              parser = PageParser()
+              parser.feed(source)
+              page_info[current_page] = {
+                  "ids": parser.ids,
+                  "refs": parser.refs,
+                  "title": parser.title,
+                  "description": parser.description,
+                  "viewport": parser.viewport,
+                  "lang": parser.lang,
+                  "noindex": parser.noindex,
+              }
+              if current_page != "404.html":
+                  for key, label in [
+                      ("title", "title"),
+                      ("description", "meta description"),
+                      ("viewport", "viewport"),
+                      ("lang", "html lang"),
+                  ]:
+                      if not parser.__dict__[key]:
+                          problems.append(f"{current_page} is missing {label}")
+              if current_page == "ownership-controls.html" and not parser.noindex:
+                  problems.append("ownership-controls.html must have noindex")
+
+          for current_page, info in page_info.items():
+              page_dir = Path(current_page).parent
+              for ref in info["refs"]:
+                  if ref.startswith(("#", "data:", "mailto:", "tel:", "javascript:")):
+                      if ref.startswith("#") and ref[1:] and ref[1:] not in info["ids"]:
+                          problems.append(f"{current_page} has missing in-page anchor {ref}")
+                      continue
+                  parsed = urlparse(ref)
+                  if parsed.scheme or parsed.netloc:
+                      continue
+                  path = unquote(parsed.path)
+                  if not path:
+                      if parsed.fragment and parsed.fragment not in info["ids"]:
+                          problems.append(f"{current_page} has missing in-page anchor #{parsed.fragment}")
+                      continue
+                  target = (page_dir / path).as_posix()
+                  normalized = Path(target)
+                  if not normalized.exists():
+                      problems.append(f"{current_page} references missing local file: {ref}")
+                      continue
+                  if parsed.fragment:
+                      target_page = normalized.as_posix()
+                      if target_page.endswith(".html") and target_page in page_info:
+                          if unquote(parsed.fragment) not in page_info[target_page]["ids"]:
+                              problems.append(f"{current_page} links to missing anchor: {ref}")
+
+          sitemap_path = root / "sitemap.xml"
+          try:
+              sitemap = ET.parse(sitemap_path).getroot()
+              ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+              urls = [node.text for node in sitemap.findall("sm:url/sm:loc", ns) if node.text]
+              if not urls:
+                  problems.append("sitemap.xml contains no URLs")
+              if any("ownership-controls" in url for url in urls):
+                  problems.append("Private ownership page must not appear in sitemap.xml")
+              for url in urls:
+                  path = urlparse(url).path
+                  candidate = path.rstrip("/").split("/")[-1]
+                  expected = "index.html" if not candidate else candidate
+                  if expected not in files:
+                      problems.append(f"Sitemap URL does not map to a repository file: {url}")
+          except Exception as exc:
+              problems.append(f"sitemap.xml is not valid XML: {exc}")
+
+          robots_path = root / "robots.txt"
+          if not robots_path.exists() or "sitemap.xml" not in robots_path.read_text(encoding="utf-8"):
+              problems.append("robots.txt must reference sitemap.xml")
+
+          if problems:
+              print("Site audit failed:")
+              for problem in problems:
+                  print(" - " + problem)
+              sys.exit(1)
+
+          print(f"Site audit passed: {len(html_pages)} HTML pages checked; local file references and sitemap validated.")
+          PY
