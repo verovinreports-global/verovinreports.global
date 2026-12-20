@@ -341,29 +341,47 @@
       var mark = document.createElement("div");
       mark.className = "vvg-owner-selector-mark";
       mark.setAttribute("aria-hidden", "true");
-      mark.textContent = "⌑";
+      mark.textContent = "VV";
 
       var eyebrow = document.createElement("span");
       eyebrow.className = "section-kicker";
-      eyebrow.textContent = "PRIVATE ACCESS";
+      eyebrow.textContent = "VERO VIN GLOBAL · PRIVATE WORKSPACE";
 
       var heading = document.createElement("h2");
       heading.id = "vvg-owner-selector-title";
-      heading.textContent = "Panel selector";
+      heading.textContent = "Choose your workspace";
 
       var description = document.createElement("p");
-      description.textContent = "Choose a workspace to continue. Sign-in is required to open owner controls.";
+      description.textContent = "A private space to manage incoming vehicle requests and business enquiries.";
 
       var actions = document.createElement("div");
       actions.className = "vvg-owner-selector-actions";
       var open = document.createElement("a");
-      open.className = "btn btn-primary btn-large btn-full";
+      open.className = "vvg-owner-workspace-link";
       open.href = "ownership-controls.html";
-      open.textContent = "Ownership Controls →";
+      var workspaceIcon = document.createElement("span");
+      workspaceIcon.className = "vvg-owner-workspace-icon";
+      workspaceIcon.setAttribute("aria-hidden", "true");
+      workspaceIcon.textContent = "▦";
+      var workspaceCopy = document.createElement("span");
+      workspaceCopy.className = "vvg-owner-workspace-copy";
+      var workspaceTitle = document.createElement("strong");
+      workspaceTitle.textContent = "Ownership Controls";
+      var workspaceSubtitle = document.createElement("small");
+      workspaceSubtitle.textContent = "Entries, enquiries and request statuses";
+      workspaceCopy.appendChild(workspaceTitle);
+      workspaceCopy.appendChild(workspaceSubtitle);
+      var workspaceArrow = document.createElement("span");
+      workspaceArrow.className = "vvg-owner-workspace-arrow";
+      workspaceArrow.setAttribute("aria-hidden", "true");
+      workspaceArrow.textContent = "↗";
+      open.appendChild(workspaceIcon);
+      open.appendChild(workspaceCopy);
+      open.appendChild(workspaceArrow);
       var cancel = document.createElement("button");
-      cancel.className = "btn btn-ghost btn-large btn-full";
+      cancel.className = "vvg-owner-selector-cancel";
       cancel.type = "button";
-      cancel.textContent = "Cancel";
+      cancel.textContent = "Maybe later";
 
       function closeDialog() {
         document.removeEventListener("keydown", onKeyDown);
@@ -381,12 +399,22 @@
 
       actions.appendChild(open);
       actions.appendChild(cancel);
+      var secureFoot = document.createElement("div");
+      secureFoot.className = "vvg-owner-selector-foot";
+      var secureFootIcon = document.createElement("span");
+      secureFootIcon.setAttribute("aria-hidden", "true");
+      secureFootIcon.textContent = "◆";
+      var secureFootText = document.createElement("span");
+      secureFootText.textContent = "Owner sign-in required · Private workspace";
+      secureFoot.appendChild(secureFootIcon);
+      secureFoot.appendChild(secureFootText);
       dialog.appendChild(close);
       dialog.appendChild(mark);
       dialog.appendChild(eyebrow);
       dialog.appendChild(heading);
       dialog.appendChild(description);
       dialog.appendChild(actions);
+      dialog.appendChild(secureFoot);
       backdrop.appendChild(dialog);
       document.body.appendChild(backdrop);
       close.focus();
@@ -399,7 +427,7 @@
         counter.count += 1;
         try { sessionStorage.setItem(storageKey, JSON.stringify(counter)); } catch (error) {}
 
-        var isHome = /(?:^|\\/)index\\.html$/.test(location.pathname) || location.pathname.endsWith("/");
+        var isHome = location.pathname.endsWith("/index.html") || location.pathname.endsWith("/");
         if (counter.count >= 18) {
           event.preventDefault();
           try { sessionStorage.removeItem(storageKey); } catch (error) {}
