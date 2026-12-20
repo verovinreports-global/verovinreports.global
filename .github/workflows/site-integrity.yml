@@ -151,8 +151,7 @@ jobs:
                   problems.append("Private ownership page must not appear in sitemap.xml")
               for url in urls:
                   path = urlparse(url).path
-                  candidate = path.rstrip("/").split("/")[-1]
-                  expected = "index.html" if not candidate else candidate
+                  expected = "index.html" if path.endswith("/") else path.rstrip("/").split("/")[-1]
                   if expected not in files:
                       problems.append(f"Sitemap URL does not map to a repository file: {url}")
           except Exception as exc:
