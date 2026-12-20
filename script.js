@@ -310,16 +310,15 @@
     });
   }
 
-  // The owner selector appears only after 18 quick clicks on the header logo.
-  // This trigger is a convenience, not an access-control mechanism; the panel requires sign-in.
+  // The owner selector opens after 18 logo clicks. The panel itself still requires owner sign-in.
   (function installOwnerLogoTrigger() {
     var brandLinks = document.querySelectorAll(".site-header .brand");
-    var storageKey = "vvg_owner_selector_clicks_v1";
-    var maxGapMs = 25000;
+    var storageKey = "vvg_owner_selector_clicks_v2";
+    var maxGapMs = 180000;
 
     function readCounter() {
       try {
-        var raw = sessionStorage.getItem(storageKey);
+        var raw = localStorage.getItem(storageKey);
         var record = raw ? JSON.parse(raw) : null;
         if (!record || typeof record.count !== "number" || typeof record.startedAt !== "number") {
           return { count: 0, startedAt: Date.now() };
@@ -329,6 +328,14 @@
       } catch (error) {
         return { count: 0, startedAt: Date.now() };
       }
+    }
+
+    function saveCounter(record) {
+      try { localStorage.setItem(storageKey, JSON.stringify(record)); } catch (error) {}
+    }
+
+    function clearCounter() {
+      try { localStorage.removeItem(storageKey); } catch (error) {}
     }
 
     function openSelector() {
@@ -367,13 +374,16 @@
 
       var actions = document.createElement("div");
       actions.className = "vvg-owner-selector-actions";
+
       var open = document.createElement("a");
       open.className = "vvg-owner-workspace-link";
       open.href = "ownership-controls.html";
+
       var workspaceIcon = document.createElement("span");
       workspaceIcon.className = "vvg-owner-workspace-icon";
       workspaceIcon.setAttribute("aria-hidden", "true");
       workspaceIcon.textContent = "▦";
+
       var workspaceCopy = document.createElement("span");
       workspaceCopy.className = "vvg-owner-workspace-copy";
       var workspaceTitle = document.createElement("strong");
@@ -382,13 +392,16 @@
       workspaceSubtitle.textContent = "Entries, enquiries and request statuses";
       workspaceCopy.appendChild(workspaceTitle);
       workspaceCopy.appendChild(workspaceSubtitle);
+
       var workspaceArrow = document.createElement("span");
       workspaceArrow.className = "vvg-owner-workspace-arrow";
       workspaceArrow.setAttribute("aria-hidden", "true");
       workspaceArrow.textContent = "↗";
+
       open.appendChild(workspaceIcon);
       open.appendChild(workspaceCopy);
       open.appendChild(workspaceArrow);
+
       var cancel = document.createElement("button");
       cancel.className = "vvg-owner-selector-cancel";
       cancel.type = "button";
@@ -401,6 +414,7 @@
       function onKeyDown(event) {
         if (event.key === "Escape") closeDialog();
       }
+
       close.addEventListener("click", closeDialog);
       cancel.addEventListener("click", closeDialog);
       backdrop.addEventListener("click", function (event) {
@@ -410,6 +424,7 @@
 
       actions.appendChild(open);
       actions.appendChild(cancel);
+
       var secureFoot = document.createElement("div");
       secureFoot.className = "vvg-owner-selector-foot";
       var secureFootIcon = document.createElement("span");
@@ -419,6 +434,7 @@
       secureFootText.textContent = "Owner sign-in required · Private workspace";
       secureFoot.appendChild(secureFootIcon);
       secureFoot.appendChild(secureFootText);
+
       dialog.appendChild(close);
       dialog.appendChild(mark);
       dialog.appendChild(eyebrow);
@@ -434,18 +450,22 @@
     brandLinks.forEach(function (brand) {
       brand.addEventListener("click", function (event) {
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+
         var counter = readCounter();
         counter.count += 1;
-        try { sessionStorage.setItem(storageKey, JSON.stringify(counter)); } catch (error) {}
+        saveCounter(counter);
 
         var isHome = location.pathname.endsWith("/index.html") || location.pathname.endsWith("/");
         if (counter.count >= 18) {
           event.preventDefault();
-          try { sessionStorage.removeItem(storageKey); } catch (error) {}
+          clearCounter();
           openSelector();
-        } else if (isHome) {
-          event.preventDefault();
+          return;
         }
+
+        // Preserve the logo's normal home navigation from inner pages.
+        // Once on the home page, prevent navigation so every click counts reliably.
+        if (isHome) event.preventDefault();
       });
     });
   })();
