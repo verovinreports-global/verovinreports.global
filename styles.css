@@ -28,3 +28,29 @@
 .about-photo-mosaic .about-photo-main img{object-position:36% center}
 @media(max-width:820px){.about-photo-mosaic{grid-template-rows:repeat(3,100px);max-width:580px;width:100%;margin-inline:auto}}
 @media(max-width:560px){.about-photo-mosaic{gap:8px;padding:9px;border-radius:17px;grid-template-rows:repeat(3,88px)}.about-photo-mosaic figure{border-radius:10px}}
+
+
+/* Homepage automotive-sales imagery — unique uploaded photos, responsive and accessible. */
+.sales-showcase{background:linear-gradient(180deg,#f5f9fe 0%,#ffffff 100%);overflow:hidden}
+.sales-showcase-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:35px;margin-bottom:28px}
+.sales-showcase-heading>div{max-width:720px}
+.sales-showcase-heading h2{font-family:var(--display);font-size:clamp(31px,3.7vw,44px);line-height:1.17;letter-spacing:-1.5px;color:var(--navy);margin:13px 0}
+.sales-showcase-heading p{font-size:13px;line-height:1.85;color:var(--muted);max-width:650px;margin:0}
+.sales-showcase-heading>.btn{flex-shrink:0;margin-bottom:3px}
+.sales-showcase-grid{display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:17px;align-items:stretch}
+.sales-photo-card{position:relative;isolation:isolate;min-width:0;height:365px;border-radius:19px;overflow:hidden;background:#14365a;box-shadow:0 13px 32px rgba(7,29,59,.1);transform:translateZ(0)}
+.sales-photo-card-feature{height:405px}
+.sales-photo-card>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .4s}
+.sales-photo-card-feature>img{object-position:44% center}
+.sales-photo-card:hover>img{transform:scale(1.045);filter:saturate(1.05)}
+.sales-photo-overlay{position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,19,40,.04) 15%,rgba(4,19,40,.22) 43%,rgba(4,19,40,.91) 100%);z-index:1}
+.sales-photo-copy{position:absolute;z-index:2;left:23px;right:20px;bottom:22px;color:#fff}
+.sales-photo-copy>span{display:inline-block;font-size:8px;line-height:1.4;letter-spacing:1.2px;font-weight:900;color:#aee7ff;margin-bottom:9px}
+.sales-photo-copy h3{font-family:var(--display);font-size:clamp(18px,1.8vw,23px);letter-spacing:-.55px;line-height:1.25;color:#fff;margin:0 0 8px}
+.sales-photo-copy p{font-size:11px;line-height:1.75;color:#e0eaf6;margin:0;max-width:300px}
+.sales-showcase-foot{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:22px;padding-top:18px;border-top:1px solid #e2eaf4}
+.sales-showcase-foot>span{display:flex;align-items:center;gap:4px;color:#72839a;font-size:10px;font-weight:600}
+.sales-showcase-foot .live-dot{flex-shrink:0}
+@media(max-width:1050px){.sales-showcase-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.sales-photo-card,.sales-photo-card-feature{height:340px}.sales-photo-copy{left:17px;right:14px;bottom:17px}.sales-photo-copy h3{font-size:18px}}
+@media(max-width:820px){.sales-showcase-heading{align-items:flex-start;flex-direction:column;gap:17px}.sales-showcase-heading>.btn{margin:0}.sales-showcase-grid{grid-template-columns:1fr 1fr}.sales-photo-card,.sales-photo-card-feature{height:350px}.sales-photo-card-feature{grid-column:1/-1;height:390px}.sales-photo-card-feature>img{object-position:center 42%}.sales-photo-copy h3{font-size:21px}}
+@media(max-width:560px){.sales-showcase-grid{grid-template-columns:1fr;gap:13px}.sales-photo-card,.sales-photo-card-feature{grid-column:auto;height:330px;border-radius:15px}.sales-photo-card-feature{height:360px}.sales-photo-copy{left:18px;right:18px;bottom:18px}.sales-photo-copy h3{font-size:21px}.sales-showcase-foot{align-items:flex-start;flex-direction:column;gap:10px}.sales-showcase-heading h2{font-size:30px}}
