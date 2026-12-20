@@ -217,12 +217,72 @@
   var contactForm = document.getElementById("contact-form");
   var contactStatus = document.getElementById("contact-form-status");
   if (contactForm && contactStatus) {
-    contactForm.addEventListener("submit", function (event) {
+    var contactButton = contactForm.querySelector('button[type="submit"]');
+    var contactButtonLabel = contactButton ? contactButton.innerHTML : "";
+    var contactSending = false;
+
+    contactForm.addEventListener("submit", async function (event) {
       event.preventDefault();
-      if (!contactForm.reportValidity()) return;
+      if (contactSending || !contactForm.reportValidity()) return;
+
+      var nameInput = document.getElementById("contact-name");
+      var emailInput = document.getElementById("contact-email");
+      var topicInput = document.getElementById("contact-topic");
+      var messageInput = document.getElementById("contact-message");
+      var name = nameInput ? nameInput.value.trim() : "";
+      var email = emailInput ? emailInput.value.trim() : "";
+      var topic = topicInput ? topicInput.value : "";
+      var message = messageInput ? messageInput.value.trim() : "";
+
+      contactSending = true;
+      if (contactButton) {
+        contactButton.disabled = true;
+        contactButton.setAttribute("aria-busy", "true");
+        contactButton.textContent = "Sending enquiry…";
+      }
       contactStatus.hidden = false;
-      contactStatus.textContent = "Your enquiry has not been sent from this page. Please use the verified customer-support contact channel for order-specific questions.";
-      contactStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      contactStatus.classList.remove("is-error");
+      contactStatus.textContent = "Sending your enquiry securely…";
+
+      try {
+        var response = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: "41b3b862-155d-4be7-87a5-ec2e3acf5f34",
+            subject: "Vero Vin Global Enquiry — " + topic,
+            from_name: "Vero Vin Global Website",
+            name: name,
+            email: email,
+            replyto: email,
+            topic: topic,
+            message: message,
+            botcheck: false
+          })
+        });
+        var result = await response.json().catch(function () { return null; });
+        if (!response.ok || !result || result.success !== true) {
+          throw new Error("contact_send_failed");
+        }
+
+        contactStatus.textContent = "Thank you. Your enquiry has been sent successfully.";
+        contactForm.reset();
+        if (contactButton) contactButton.textContent = "Enquiry sent ✓";
+      } catch (error) {
+        console.error("Contact enquiry could not be sent.");
+        contactStatus.classList.add("is-error");
+        contactStatus.textContent = "We couldn't send your enquiry just now. Please check your connection and try again.";
+        contactSending = false;
+        if (contactButton) {
+          contactButton.disabled = false;
+          contactButton.removeAttribute("aria-busy");
+          contactButton.innerHTML = contactButtonLabel;
+        }
+      }
+      contactStatus.scrollIntoView({
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+        block: "nearest"
+      });
     });
   }
 })();
