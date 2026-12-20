@@ -28,6 +28,15 @@
   }
 
   var revealNodes = document.querySelectorAll(".reveal");
+  revealNodes.forEach(function (node) {
+    var parent = node.parentElement;
+    if (!parent) return;
+    var siblings = Array.prototype.filter.call(parent.children, function (item) {
+      return item.classList.contains("reveal");
+    });
+    var position = siblings.indexOf(node);
+    node.style.setProperty("--reveal-delay", (Math.max(0, Math.min(position, 5)) * 75) + "ms");
+  });
   if ("IntersectionObserver" in window) {
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -59,7 +68,7 @@
       event.preventDefault();
       if (!form.reportValidity()) return;
       status.hidden = false;
-      status.textContent = "Your details are ready for the next step. Report availability and records vary by country and vehicle. This website does not currently run a live vehicle database search, place an order or take payment. Please confirm report availability and price before purchasing.";
+      status.textContent = "Your details are complete in this form. A vehicle-search request has not been sent from this page. Report availability, record coverage and final price should be confirmed before an order is placed.";
       status.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "nearest"
@@ -84,7 +93,7 @@
       event.preventDefault();
       if (!contactForm.reportValidity()) return;
       contactStatus.hidden = false;
-      contactStatus.textContent = "Your enquiry details are complete, but this form is not connected to email yet. Please use your confirmed business contact channel before sharing personal or vehicle information.";
+      contactStatus.textContent = "Your enquiry has not been sent from this page. Please use the verified customer-support contact channel for order-specific questions.";
       contactStatus.scrollIntoView({ behavior: "smooth", block: "nearest" });
     });
   }
