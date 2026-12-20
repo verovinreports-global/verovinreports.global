@@ -95,6 +95,8 @@
       event.preventDefault();
       if (isSubmittingVehicleRequest || !form.reportValidity()) return;
 
+      var customerEmailInput = document.getElementById("customer-email");
+      var customerEmail = customerEmailInput ? customerEmailInput.value.trim().toLowerCase() : "";
       var country = countrySelect ? countrySelect.value.trim() : "";
       var identifierInput = document.getElementById("vehicle-id");
       var identifierSelect = document.getElementById("lookup-kind");
@@ -121,6 +123,7 @@
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
             country: country,
+            customerEmail: customerEmail,
             vehicleIdentifier: vehicleIdentifier,
             identifierType: identifierType,
             vehicleType: vehicleType,
@@ -145,6 +148,7 @@
           "New Vero Vin Global vehicle report request",
           "",
           "Request reference: " + requestResult.requestReference,
+          "Customer email: " + customerEmail,
           "Vehicle country / market: " + country,
           "Registration number / VIN: " + vehicleIdentifier,
           "Identifier type: " + identifierType,
@@ -162,7 +166,10 @@
             access_key: web3FormsAccessKey,
             subject: "New Vero Vin Global Request — " + requestResult.requestReference,
             from_name: "Vero Vin Global Website",
+            email: customerEmail,
+            replyto: customerEmail,
             message: message,
+            "Customer email": customerEmail,
             "Request reference": requestResult.requestReference,
             "Vehicle country / market": country,
             "Registration number / VIN": vehicleIdentifier,
