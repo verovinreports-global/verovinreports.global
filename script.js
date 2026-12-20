@@ -220,19 +220,18 @@
     var contactButton = contactForm.querySelector('button[type="submit"]');
     var contactButtonLabel = contactButton ? contactButton.innerHTML : "";
     var contactSending = false;
+    var enquiryEndpoint = "https://zkptfqvvsbubabzxmemv.supabase.co/functions/v1/submit-business-enquiry";
+    var enquiryWeb3Key = "41b3b862-155d-4be7-87a5-ec2e3acf5f34";
 
     contactForm.addEventListener("submit", async function (event) {
       event.preventDefault();
       if (contactSending || !contactForm.reportValidity()) return;
 
-      var nameInput = document.getElementById("contact-name");
-      var emailInput = document.getElementById("contact-email");
-      var topicInput = document.getElementById("contact-topic");
-      var messageInput = document.getElementById("contact-message");
-      var name = nameInput ? nameInput.value.trim() : "";
-      var email = emailInput ? emailInput.value.trim() : "";
-      var topic = topicInput ? topicInput.value : "";
-      var message = messageInput ? messageInput.value.trim() : "";
+      var name = (document.getElementById("contact-name")?.value || "").trim();
+      var email = (document.getElementById("contact-email")?.value || "").trim().toLowerCase();
+      var topic = document.getElementById("contact-topic")?.value || "";
+      var message = (document.getElementById("contact-message")?.value || "").trim();
+      var trap = (contactForm.querySelector('[name="website"]')?.value || "").trim();
 
       contactSending = true;
       if (contactButton) {
@@ -242,36 +241,49 @@
       }
       contactStatus.hidden = false;
       contactStatus.classList.remove("is-error");
-      contactStatus.textContent = "Sending your enquiry securely…";
+      contactStatus.textContent = "Sending your enquiry…";
 
       try {
-        var response = await fetch("https://api.web3forms.com/submit", {
+        // First save the enquiry so it appears in the private owner workspace.
+        var saveResponse = await fetch(enquiryEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            access_key: "41b3b862-155d-4be7-87a5-ec2e3acf5f34",
-            subject: "Vero Vin Global Enquiry — " + topic,
-            from_name: "Vero Vin Global Website",
-            name: name,
-            email: email,
-            replyto: email,
-            topic: topic,
-            message: message,
-            botcheck: false
-          })
+          body: JSON.stringify({ name: name, email: email, topic: topic, message: message, website: trap })
         });
-        var result = await response.json().catch(function () { return null; });
-        if (!response.ok || !result || result.success !== true) {
-          throw new Error("contact_send_failed");
+        var saveResult = await saveResponse.json().catch(function () { return null; });
+        if (!saveResponse.ok || !saveResult || saveResult.success !== true ||
+            typeof saveResult.requestReference !== "string") {
+          throw new Error("Your enquiry could not be submitted. Please try again.");
         }
 
-        contactStatus.textContent = "Thank you. Your enquiry has been sent successfully.";
+        // Email notification is best-effort; a saved enquiry remains visible in the owner workspace.
+        try {
+          await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              access_key: enquiryWeb3Key,
+              subject: "Vero Vin Global Enquiry — " + saveResult.requestReference,
+              from_name: "Vero Vin Global Website",
+              name: name,
+              email: email,
+              replyto: email,
+              topic: topic,
+              message: message,
+              "Enquiry reference": saveResult.requestReference,
+              botcheck: false
+            })
+          });
+        } catch (notificationError) {
+          console.warn("Email notification was not completed; the saved enquiry remains in the owner workspace.");
+        }
+
+        contactStatus.textContent = "Thank you. Your enquiry has been received. Reference: " + saveResult.requestReference;
         contactForm.reset();
-        if (contactButton) contactButton.textContent = "Enquiry sent ✓";
+        if (contactButton) contactButton.textContent = "Enquiry received ✓";
       } catch (error) {
-        console.error("Contact enquiry could not be sent.");
         contactStatus.classList.add("is-error");
-        contactStatus.textContent = "We couldn't send your enquiry just now. Please check your connection and try again.";
+        contactStatus.textContent = error.message || "We couldn't submit your enquiry just now. Please try again.";
         contactSending = false;
         if (contactButton) {
           contactButton.disabled = false;
@@ -279,10 +291,123 @@
           contactButton.innerHTML = contactButtonLabel;
         }
       }
+
       contactStatus.scrollIntoView({
         behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
         block: "nearest"
       });
     });
   }
+
+  // The owner selector appears only after 18 quick clicks on the header logo.
+  // This trigger is a convenience, not an access-control mechanism; the panel requires sign-in.
+  (function installOwnerLogoTrigger() {
+    var brandLinks = document.querySelectorAll(".site-header .brand");
+    var storageKey = "vvg_owner_selector_clicks_v1";
+    var maxGapMs = 25000;
+
+    function readCounter() {
+      try {
+        var raw = sessionStorage.getItem(storageKey);
+        var record = raw ? JSON.parse(raw) : null;
+        if (!record || typeof record.count !== "number" || typeof record.startedAt !== "number") {
+          return { count: 0, startedAt: Date.now() };
+        }
+        if (Date.now() - record.startedAt > maxGapMs) return { count: 0, startedAt: Date.now() };
+        return record;
+      } catch (error) {
+        return { count: 0, startedAt: Date.now() };
+      }
+    }
+
+    function openSelector() {
+      if (document.querySelector(".vvg-owner-selector-backdrop")) return;
+      var backdrop = document.createElement("div");
+      backdrop.className = "vvg-owner-selector-backdrop";
+      backdrop.setAttribute("role", "presentation");
+
+      var dialog = document.createElement("section");
+      dialog.className = "vvg-owner-selector-card";
+      dialog.setAttribute("role", "dialog");
+      dialog.setAttribute("aria-modal", "true");
+      dialog.setAttribute("aria-labelledby", "vvg-owner-selector-title");
+
+      var close = document.createElement("button");
+      close.className = "vvg-owner-selector-close";
+      close.type = "button";
+      close.setAttribute("aria-label", "Close panel selector");
+      close.textContent = "×";
+
+      var mark = document.createElement("div");
+      mark.className = "vvg-owner-selector-mark";
+      mark.setAttribute("aria-hidden", "true");
+      mark.textContent = "⌑";
+
+      var eyebrow = document.createElement("span");
+      eyebrow.className = "section-kicker";
+      eyebrow.textContent = "PRIVATE ACCESS";
+
+      var heading = document.createElement("h2");
+      heading.id = "vvg-owner-selector-title";
+      heading.textContent = "Panel selector";
+
+      var description = document.createElement("p");
+      description.textContent = "Choose a workspace to continue. Sign-in is required to open owner controls.";
+
+      var actions = document.createElement("div");
+      actions.className = "vvg-owner-selector-actions";
+      var open = document.createElement("a");
+      open.className = "btn btn-primary btn-large btn-full";
+      open.href = "ownership-controls.html";
+      open.textContent = "Ownership Controls →";
+      var cancel = document.createElement("button");
+      cancel.className = "btn btn-ghost btn-large btn-full";
+      cancel.type = "button";
+      cancel.textContent = "Cancel";
+
+      function closeDialog() {
+        document.removeEventListener("keydown", onKeyDown);
+        backdrop.remove();
+      }
+      function onKeyDown(event) {
+        if (event.key === "Escape") closeDialog();
+      }
+      close.addEventListener("click", closeDialog);
+      cancel.addEventListener("click", closeDialog);
+      backdrop.addEventListener("click", function (event) {
+        if (event.target === backdrop) closeDialog();
+      });
+      document.addEventListener("keydown", onKeyDown);
+
+      actions.appendChild(open);
+      actions.appendChild(cancel);
+      dialog.appendChild(close);
+      dialog.appendChild(mark);
+      dialog.appendChild(eyebrow);
+      dialog.appendChild(heading);
+      dialog.appendChild(description);
+      dialog.appendChild(actions);
+      backdrop.appendChild(dialog);
+      document.body.appendChild(backdrop);
+      close.focus();
+    }
+
+    brandLinks.forEach(function (brand) {
+      brand.addEventListener("click", function (event) {
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        var counter = readCounter();
+        counter.count += 1;
+        try { sessionStorage.setItem(storageKey, JSON.stringify(counter)); } catch (error) {}
+
+        var isHome = /(?:^|\\/)index\\.html$/.test(location.pathname) || location.pathname.endsWith("/");
+        if (counter.count >= 18) {
+          event.preventDefault();
+          try { sessionStorage.removeItem(storageKey); } catch (error) {}
+          openSelector();
+        } else if (isHome) {
+          event.preventDefault();
+        }
+      });
+    });
+  })();
 })();
