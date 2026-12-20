@@ -97,6 +97,8 @@
 
       var customerEmailInput = document.getElementById("customer-email");
       var customerEmail = customerEmailInput ? customerEmailInput.value.trim().toLowerCase() : "";
+      var websiteTrapInput = form.querySelector('[name="website"]');
+      var websiteTrap = websiteTrapInput ? websiteTrapInput.value.trim() : "";
       var country = countrySelect ? countrySelect.value.trim() : "";
       var identifierInput = document.getElementById("vehicle-id");
       var identifierSelect = document.getElementById("lookup-kind");
@@ -128,7 +130,7 @@
             identifierType: identifierType,
             vehicleType: vehicleType,
             requestId: requestId,
-            website: ""
+            website: websiteTrap
           })
         });
         var requestResult = await requestResponse.json().catch(function () { return null; });
