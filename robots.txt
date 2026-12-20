@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://verovinreports-global.github.io/verovinreports.global/sitemap.xml
