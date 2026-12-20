@@ -32,12 +32,12 @@
 </section>
 <section class="owner-dashboard" id="owner-dashboard" hidden>
 <div class="container">
-<div class="owner-dashboard-heading"><div><span class="section-kicker">PRIVATE WORKSPACE</span><h1>Ownership Controls</h1><p>Review incoming vehicle requests and business enquiries in one place.</p></div><div class="owner-heading-actions"><button class="btn btn-ghost" type="button" id="owner-refresh">↻ Refresh entries</button><button class="btn btn-ghost" type="button" id="owner-sign-out">Sign out</button></div></div>
+<div class="owner-dashboard-heading"><div class="owner-heading-copy"><span class="section-kicker">PRIVATE WORKSPACE</span><h1>Ownership Controls<span class="owner-title-spark" aria-hidden="true">✦</span></h1><p>Everything coming in, organised in one clear workspace.</p></div><div class="owner-heading-actions"><button class="btn btn-ghost owner-refresh-btn" type="button" id="owner-refresh"><span aria-hidden="true">↻</span> Refresh entries</button><button class="btn btn-ghost owner-signout-btn" type="button" id="owner-sign-out"><span aria-hidden="true">⇥</span> Sign out</button></div></div>
 <div class="owner-stat-grid">
-<article class="owner-stat-card"><span>Total entries</span><strong id="stat-total">—</strong><small>All recorded requests</small></article>
-<article class="owner-stat-card"><span>Vehicle requests</span><strong id="stat-vehicles">—</strong><small>Vehicle report submissions</small></article>
-<article class="owner-stat-card"><span>Business enquiries</span><strong id="stat-enquiries">—</strong><small>Contact and partnership requests</small></article>
-<article class="owner-stat-card"><span>Payments pending</span><strong id="stat-pending">—</strong><small>Check payment before changing status</small></article>
+<article class="owner-stat-card stat-total"><div class="owner-stat-top"><span>Total entries</span><span class="owner-stat-icon" aria-hidden="true">✦</span></div><strong id="stat-total">—</strong><small>All recorded requests</small><span class="owner-stat-accent" aria-hidden="true"></span></article>
+<article class="owner-stat-card stat-vehicles"><div class="owner-stat-top"><span>Vehicle requests</span><span class="owner-stat-icon" aria-hidden="true">⌖</span></div><strong id="stat-vehicles">—</strong><small>Vehicle report submissions</small><span class="owner-stat-accent" aria-hidden="true"></span></article>
+<article class="owner-stat-card stat-enquiries"><div class="owner-stat-top"><span>Business enquiries</span><span class="owner-stat-icon" aria-hidden="true">✉</span></div><strong id="stat-enquiries">—</strong><small>Contact and partnership requests</small><span class="owner-stat-accent" aria-hidden="true"></span></article>
+<article class="owner-stat-card stat-pending"><div class="owner-stat-top"><span>Payments pending</span><span class="owner-stat-icon" aria-hidden="true">◷</span></div><strong id="stat-pending">—</strong><small>Review before changing payment status</small><span class="owner-stat-accent" aria-hidden="true"></span></article>
 </div>
 <div class="owner-entries-panel">
 <div class="owner-entries-heading"><div><h2>Entries</h2><p id="owner-last-refresh">Loading latest entries…</p></div><span class="owner-live-pill"><i></i> Owner view</span></div>
