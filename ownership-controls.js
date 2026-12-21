@@ -235,8 +235,12 @@ async function updateEntry(entry, action, status) {
         return item.id === entry.id ? Object.assign({}, item, { payment_status: status }) : item;
       });
     }
-    renderEntries();
-    renderStats();
+    if (action === "update-payment-status") {
+      await loadEntries({ silent: true, keepStatus: true });
+    } else {
+      renderEntries();
+      renderStats();
+    }
     setStatus(loadStatus, "Update saved.", false);
   } catch (error) {
     setStatus(loadStatus, error.message || "Update failed. Refresh and try again.", true);
@@ -297,10 +301,11 @@ function renderEntry(entry) {
       { value: "received", label: "Received" }, { value: "processing", label: "Processing" },
       { value: "completed", label: "Completed" }, { value: "cancelled", label: "Cancelled" }
     ], function (next) { return updateEntry(entry, "update-request-status", next); }));
-    controls.appendChild(makeSelect("Payment status", entry.payment_status || "pending", [
-      { value: "pending", label: "Pending" }, { value: "paid", label: "Paid" },
-      { value: "failed", label: "Failed" }, { value: "refunded", label: "Refunded" }
-    ], function (next) { return updateEntry(entry, "update-payment-status", next); }));
+    const paymentOptions = [{ value: "pending", label: "Pending" }];
+    if (entry.payment_status === "paid") paymentOptions.push({ value: "paid", label: "Paid" });
+    paymentOptions.push({ value: "failed", label: "Failed" }, { value: "refunded", label: "Refunded" });
+    controls.appendChild(makeSelect("Payment status", entry.payment_status || "pending", paymentOptions,
+      function (next) { return updateEntry(entry, "update-payment-status", next); }));
     if (entry.payment_status === "paid" && entry.payment_confirmed_at) {
       const paidSummary = createElement("div", "owner-paid-summary");
       paidSummary.appendChild(createElement("strong", "", "✓ Payment confirmation completed"));
