@@ -25,6 +25,7 @@ const signOutButton = document.getElementById("owner-sign-out");
 
 let businessEnquiries = [];
 let vehicleRequests = [];
+let financialSummary = { completedSales: 0, companyBalanceUsd: 0, companyBalancePkr: 0 };
 let currentFilter = "all";
 let isLoading = false;
 
@@ -140,6 +141,81 @@ function renderStats() {
   document.getElementById("stat-vehicles").textContent = String(vehicleRequests.length);
   document.getElementById("stat-enquiries").textContent = String(businessEnquiries.length);
   document.getElementById("stat-pending").textContent = String(pending);
+  const usd = document.getElementById("company-balance-usd");
+  const pkr = document.getElementById("company-balance-pkr");
+  const sales = document.getElementById("company-completed-sales");
+  if (usd) usd.textContent = formatUsd(financialSummary.companyBalanceUsd);
+  if (pkr) pkr.textContent = "PKR " + formatNumber(financialSummary.companyBalancePkr);
+  if (sales) sales.textContent = String(financialSummary.completedSales);
+}
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function formatUsd(value) {
+  return "$" + formatNumber(value) + " USD";
+}
+function makeTextInput(label, value, placeholder, type) {
+  const wrap = createElement("label", "owner-status-control owner-payment-field");
+  wrap.appendChild(createElement("span", "", label));
+  const input = document.createElement("input");
+  input.type = type || "number";
+  input.value = value === undefined || value === null ? "" : String(value);
+  input.placeholder = placeholder || "";
+  input.setAttribute("aria-label", label);
+  if (input.type === "number") {
+    input.min = "0";
+    input.step = "any";
+    input.inputMode = "decimal";
+  }
+  wrap.appendChild(input);
+  return { wrap: wrap, input: input };
+}
+
+async function confirmPayment(entry, amountInput, rateInput, button) {
+  const amountUsd = Number(amountInput.value);
+  const fxRate = Number(rateInput.value);
+  if (!amountInput.value.trim() || !Number.isFinite(amountUsd) || amountUsd <= 0) {
+    setStatus(loadStatus, "Enter the actual payment amount in USD before confirming.", true);
+    amountInput.focus();
+    return;
+  }
+  if (!rateInput.value.trim() || !Number.isFinite(fxRate) || fxRate < 100 || fxRate > 500) {
+    setStatus(loadStatus, "Enter a valid USD-to-PKR exchange rate (100–500).", true);
+    rateInput.focus();
+    return;
+  }
+  if (!window.confirm("Confirm that payment for this request has actually been received?\n\nAmount: " + formatUsd(amountUsd) + "\nRate: 1 USD = PKR " + fxRate.toFixed(4) + "\nEstimated PKR: " + formatNumber(amountUsd * fxRate))) return;
+  button.disabled = true;
+  button.textContent = "Confirming…";
+  setStatus(loadStatus, "Saving payment confirmation…", false);
+  try {
+    await apiRequest("POST", { action: "complete-payment", id: entry.id, amountUsd: amountUsd, fxRate: fxRate });
+    setStatus(loadStatus, "Payment confirmed and company balances updated.", false);
+    await loadEntries({ silent: true, keepStatus: true });
+  } catch (error) {
+    setStatus(loadStatus, error.message || "Payment confirmation failed. Refresh and try again.", true);
+    button.disabled = false;
+    button.textContent = "✓ Complete Payment Confirmation";
+  }
+}
+
+async function deleteEntry(entry, button) {
+  const type = entry.entryKind;
+  const label = type === "vehicle" ? "vehicle request" : "business enquiry";
+  if (!window.confirm("Delete this " + label + " from the active panel? Historical data is retained for audit purposes. Deleted vehicle sales are excluded from company balances and completed-sales totals.")) return;
+  button.disabled = true;
+  button.textContent = "Deleting…";
+  setStatus(loadStatus, "Deleting entry…", false);
+  try {
+    await apiRequest("POST", { action: "delete-entry", id: entry.id, entryType: type });
+    setStatus(loadStatus, "Entry deleted from the active panel.", false);
+    await loadEntries({ silent: true, keepStatus: true });
+  } catch (error) {
+    setStatus(loadStatus, error.message || "Delete failed. Refresh and try again.", true);
+    button.disabled = false;
+    button.textContent = "Delete";
+  }
 }
 
 async function updateEntry(entry, action, status) {
@@ -225,12 +301,58 @@ function renderEntry(entry) {
       { value: "pending", label: "Pending" }, { value: "paid", label: "Paid" },
       { value: "failed", label: "Failed" }, { value: "refunded", label: "Refunded" }
     ], function (next) { return updateEntry(entry, "update-payment-status", next); }));
+    if (entry.payment_status === "paid" && entry.payment_confirmed_at) {
+      const paidSummary = createElement("div", "owner-paid-summary");
+      paidSummary.appendChild(createElement("strong", "", "✓ Payment confirmation completed"));
+      paidSummary.appendChild(createElement("span", "", formatUsd(entry.amount_usd) + " · PKR " + formatNumber(entry.amount_pkr)));
+      paidSummary.appendChild(createElement("small", "", "Rate saved: 1 USD = PKR " + Number(entry.fx_rate_pkr_per_usd || 0).toFixed(4)));
+      controls.appendChild(paidSummary);
+    } else {
+      const paymentBox = createElement("div", "owner-payment-box");
+      const paymentHeading = createElement("div", "owner-payment-box-heading");
+      paymentHeading.appendChild(createElement("strong", "", "Payment confirmation"));
+      paymentHeading.appendChild(createElement("small", "", "Enter the received USD amount and conversion rate."));
+      paymentBox.appendChild(paymentHeading);
+      const amountField = makeTextInput("Amount (USD)", "", "Actual amount received", "number");
+      amountField.input.min = "0.01";
+      amountField.input.step = "0.01";
+      const rateField = makeTextInput("USD → PKR rate", "276.1626", "PKR per 1 USD", "number");
+      rateField.input.min = "100";
+      rateField.input.max = "500";
+      rateField.input.step = "0.0001";
+      const paymentFields = createElement("div", "owner-payment-fields");
+      paymentFields.appendChild(amountField.wrap);
+      paymentFields.appendChild(rateField.wrap);
+      paymentBox.appendChild(paymentFields);
+      const preview = createElement("p", "owner-payment-preview", "PKR estimate: enter amount to calculate.");
+      const updatePreview = function () {
+        const amount = Number(amountField.input.value);
+        const rate = Number(rateField.input.value);
+        preview.textContent = amount > 0 && rate >= 100 && rate <= 500
+          ? "PKR estimate: " + formatNumber(amount * rate)
+          : "PKR estimate: enter amount to calculate.";
+      };
+      amountField.input.addEventListener("input", updatePreview);
+      rateField.input.addEventListener("input", updatePreview);
+      paymentBox.appendChild(preview);
+      const confirmButton = createElement("button", "btn btn-primary owner-confirm-payment", "✓ Complete Payment Confirmation");
+      confirmButton.type = "button";
+      confirmButton.addEventListener("click", function () {
+        confirmPayment(entry, amountField.input, rateField.input, confirmButton);
+      });
+      paymentBox.appendChild(confirmButton);
+      controls.appendChild(paymentBox);
+    }
     if (entry.customer_email) {
       const reply = createElement("a", "owner-reply-link", "Email customer ↗");
       reply.href = "mailto:" + encodeURIComponent(entry.customer_email) + "?subject=" + encodeURIComponent("Your Vero Vin Global vehicle request");
       controls.appendChild(reply);
     }
   }
+  const deleteButton = createElement("button", "owner-delete-entry", "Delete");
+  deleteButton.type = "button";
+  deleteButton.addEventListener("click", function () { deleteEntry(entry, deleteButton); });
+  controls.appendChild(deleteButton);
   card.appendChild(controls);
   return card;
 }
@@ -269,6 +391,9 @@ async function loadEntries(options) {
     const data = await apiRequest("GET");
     businessEnquiries = Array.isArray(data.businessEnquiries) ? data.businessEnquiries : [];
     vehicleRequests = Array.isArray(data.vehicleRequests) ? data.vehicleRequests : [];
+    financialSummary = data.financialSummary && typeof data.financialSummary === "object"
+      ? data.financialSummary
+      : { completedSales: 0, companyBalanceUsd: 0, companyBalancePkr: 0 };
     setOwnerView(true);
     renderStats();
     renderEntries();
