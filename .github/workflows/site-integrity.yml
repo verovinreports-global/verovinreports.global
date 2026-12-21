@@ -97,7 +97,7 @@ jobs:
               parser.feed(source)
               # Ensure embedded JSON-LD parses as valid JSON on every public and private HTML page.
               json_ld_blocks = re.findall(
-                  r'<script\\b[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+                  r"""<script\b[^>]*type=["']application/ld\+json["'][^>]*>(.*?)</script>""",
                   source,
                   flags=re.IGNORECASE | re.DOTALL,
               )
