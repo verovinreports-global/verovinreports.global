@@ -34,6 +34,8 @@ jobs:
           from pathlib import Path
           from urllib.parse import urlparse, unquote
           import xml.etree.ElementTree as ET
+          import json
+          import re
           import sys
 
           root = Path(".")
@@ -93,6 +95,17 @@ jobs:
               source = Path(current_page).read_text(encoding="utf-8")
               parser = PageParser()
               parser.feed(source)
+              # Ensure embedded JSON-LD parses as valid JSON on every public and private HTML page.
+              json_ld_blocks = re.findall(
+                  r'<script\\b[^>]*type=["\\']application/ld\\+json["\\'][^>]*>(.*?)</script>',
+                  source,
+                  flags=re.IGNORECASE | re.DOTALL,
+              )
+              for schema_index, schema_text in enumerate(json_ld_blocks, start=1):
+                  try:
+                      json.loads(schema_text)
+                  except Exception as exc:
+                      problems.append(f"{current_page} has invalid JSON-LD block {schema_index}: {exc}")
               page_info[current_page] = {
                   "ids": parser.ids,
                   "refs": parser.refs,
