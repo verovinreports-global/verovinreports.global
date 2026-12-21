@@ -18,16 +18,14 @@
 <div class="owner-lock-icon" aria-hidden="true">⌑</div>
 <span class="section-kicker">PRIVATE ACCESS</span>
 <h1>Ownership Controls</h1>
-<p class="owner-login-intro">Sign in with your authorised owner account to view requests and business enquiries.</p>
+<p class="owner-login-intro">Enter your private access code to unlock the owner workspace.</p>
 <form id="owner-login-form" class="owner-login-form">
-<label for="owner-email">Email address</label>
-<input id="owner-email" name="email" type="email" autocomplete="username" required maxlength="254" placeholder="Enter your email address">
-<label for="owner-password">Password</label>
-<div class="owner-password-wrap"><input id="owner-password" name="password" type="password" autocomplete="current-password" required placeholder="Enter your password"><button type="button" id="owner-password-toggle" class="owner-password-toggle" aria-label="Show password">Show</button></div>
+<label for="owner-access-code">Access code</label>
+<input id="owner-access-code" name="accessCode" type="password" autocomplete="current-password" required maxlength="256" placeholder="Enter your access code">
 <button type="submit" id="owner-login-button" class="btn btn-primary btn-large btn-full">Unlock Ownership Controls <span>→</span></button>
 <div id="owner-login-status" class="owner-status" role="status" aria-live="polite" hidden></div>
 </form>
-<div class="owner-login-foot"><span class="owner-dot"></span> Private owner access · Sign-in required</div>
+<div class="owner-login-foot"><span class="owner-dot"></span> Private owner access · Access code required</div>
 </div>
 </section>
 <section class="owner-dashboard" id="owner-dashboard" hidden>
