@@ -335,3 +335,34 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 
 /* Hidden honeypot inputs reduce automated form spam without affecting customers. */
 .form-honeypot{position:absolute!important;left:-10000px!important;top:auto!important;width:1px!important;height:1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important}
+
+
+/* Standalone private workspace selector page. */
+.panel-selector-page{min-height:100vh;display:flex;flex-direction:column;background:#f3f7fd}
+.panel-selector-page .site-header{position:relative;z-index:2;background:rgba(255,255,255,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(218,230,243,.85)}
+.panel-selector-main{position:relative;isolation:isolate;flex:1;display:grid;place-items:center;min-height:620px;overflow:hidden;padding:65px 18px;background:radial-gradient(ellipse at 14% 20%,rgba(40,134,238,.12),transparent 35%),radial-gradient(ellipse at 88% 76%,rgba(128,104,236,.10),transparent 33%),linear-gradient(130deg,#f6f9ff,#eef5fd 54%,#f9fbff)}
+.panel-selector-main:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.27;background-image:linear-gradient(rgba(40,99,168,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(40,99,168,.07) 1px,transparent 1px);background-size:46px 46px;mask-image:linear-gradient(to bottom,transparent,#000 22%,#000 75%,transparent)}
+.panel-selector-orb{position:absolute;z-index:-1;border-radius:50%;pointer-events:none;filter:blur(.1px)}
+.panel-selector-orb-one{width:280px;height:280px;top:7%;left:7%;border:1px solid rgba(35,130,229,.18);box-shadow:0 0 0 24px rgba(35,130,229,.035),0 0 0 50px rgba(35,130,229,.025);animation:ownerOrbFloat 12s ease-in-out infinite}
+.panel-selector-orb-two{width:200px;height:200px;right:9%;bottom:6%;border:1px solid rgba(123,105,228,.18);box-shadow:0 0 0 20px rgba(123,105,228,.035),0 0 0 42px rgba(123,105,228,.025);animation:ownerOrbFloat 14s -4s ease-in-out infinite reverse}
+.panel-selector-card{position:relative;width:min(100%,510px);padding:43px 42px 28px;border-radius:29px;border:1px solid rgba(255,255,255,.86);background:rgba(255,255,255,.92);backdrop-filter:blur(20px);box-shadow:0 38px 100px rgba(7,29,59,.14),0 2px 9px rgba(7,29,59,.025);animation:ownerCardEnter .65s cubic-bezier(.16,1,.3,1) both;overflow:hidden}
+.panel-selector-card:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,#1477e8,#82defe,#8c82ef,#1477e8);background-size:240% 100%;animation:ownerHeaderShimmer 6s linear infinite}
+.panel-selector-mark{width:66px;height:66px;display:grid;place-items:center;margin-bottom:25px;border-radius:19px;background:linear-gradient(145deg,#082344,#1477e8);color:#fff;box-shadow:0 15px 30px rgba(20,119,232,.23),inset 0 1px 0 rgba(255,255,255,.28);transform:rotate(-2deg)}
+.panel-selector-mark span{font-size:16px;font-weight:900;letter-spacing:-1.5px}
+.panel-selector-card .section-kicker{font-size:8px;letter-spacing:1.45px;color:#2878c8}
+.panel-selector-card h1{font-family:var(--display);font-size:clamp(29px,4.5vw,38px);line-height:1.15;color:var(--navy);letter-spacing:-1.4px;margin:11px 0 13px}
+.panel-selector-copy{font-size:12px;line-height:1.9;color:#71839a;margin:0 0 28px;max-width:365px}
+.panel-selector-owner-link{display:flex;align-items:center;gap:14px;padding:17px 16px;border-radius:17px;border:1px solid #d7e7f8;background:linear-gradient(120deg,#fbfdff,#edf6ff);text-decoration:none;box-shadow:0 7px 20px rgba(20,119,232,.045);transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,border-color .25s,background .25s}
+.panel-selector-owner-link:hover{transform:translateY(-3px);border-color:#a4cef5;box-shadow:0 16px 32px rgba(20,119,232,.12);background:linear-gradient(120deg,#fff,#e8f4ff)}
+.panel-selector-owner-icon{width:47px;height:47px;display:grid;place-items:center;flex:0 0 47px;border-radius:14px;background:linear-gradient(145deg,#208af0,#0955b6);color:#fff;font-size:22px;box-shadow:0 7px 16px rgba(20,119,232,.2)}
+.panel-selector-owner-copy{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.panel-selector-owner-copy strong{font-size:12px;font-weight:900;color:#153555}
+.panel-selector-owner-copy small{font-size:9px;line-height:1.6;color:#7d8da2}
+.panel-selector-arrow{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:10px;border:1px solid #dceaf8;background:rgba(255,255,255,.8);color:#1477e8;transition:transform .25s}
+.panel-selector-owner-link:hover .panel-selector-arrow{transform:translate(2px,-2px)}
+.panel-selector-foot{display:flex;justify-content:center;align-items:center;gap:8px;border-top:1px solid #e9eff7;margin-top:24px;padding-top:18px;color:#8493a6;font-size:9px}
+.panel-selector-foot span{font-size:9px;color:#25a67d}
+.panel-selector-page .owner-footer{position:relative;z-index:1}
+@keyframes ownerOrbFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(12px,-17px,0)}}
+@media(max-width:640px){.panel-selector-main{min-height:calc(100vh - 145px);padding:37px 16px}.panel-selector-card{padding:31px 22px 23px;border-radius:23px}.panel-selector-mark{width:58px;height:58px;border-radius:16px}.panel-selector-copy{margin-bottom:21px}.panel-selector-owner-link{padding:13px;gap:10px}.panel-selector-owner-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px}.panel-selector-owner-copy strong{font-size:11px}.panel-selector-owner-copy small{font-size:8px}.panel-selector-arrow{width:30px;height:30px;flex-basis:30px}}
+@media(prefers-reduced-motion:reduce){.panel-selector-card,.panel-selector-mark,.panel-selector-orb,.panel-selector-card:before{animation:none}.panel-selector-owner-link,.panel-selector-arrow{transition:none}}
