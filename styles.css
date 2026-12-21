@@ -366,3 +366,17 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 @keyframes ownerOrbFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(12px,-17px,0)}}
 @media(max-width:640px){.panel-selector-main{min-height:calc(100vh - 145px);padding:37px 16px}.panel-selector-card{padding:31px 22px 23px;border-radius:23px}.panel-selector-mark{width:58px;height:58px;border-radius:16px}.panel-selector-copy{margin-bottom:21px}.panel-selector-owner-link{padding:13px;gap:10px}.panel-selector-owner-icon{width:40px;height:40px;flex-basis:40px;border-radius:12px}.panel-selector-owner-copy strong{font-size:11px}.panel-selector-owner-copy small{font-size:8px}.panel-selector-arrow{width:30px;height:30px;flex-basis:30px}}
 @media(prefers-reduced-motion:reduce){.panel-selector-card,.panel-selector-mark,.panel-selector-orb,.panel-selector-card:before{animation:none}.panel-selector-owner-link,.panel-selector-arrow{transition:none}}
+
+
+/* Vehicle report landing page content panel. */
+.content-image-panel{position:relative;isolation:isolate;min-height:310px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;overflow:hidden;padding:36px;border-radius:24px;background:linear-gradient(145deg,#071d3b 0%,#0d3d70 62%,#1276c9 100%);box-shadow:0 22px 55px rgba(7,29,59,.14);color:#fff}
+.content-image-panel:before{content:"";position:absolute;z-index:-1;right:-70px;top:-90px;width:250px;height:250px;border:1px solid rgba(163,222,255,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(163,222,255,.035),0 0 0 46px rgba(163,222,255,.025),0 0 0 70px rgba(163,222,255,.018)}
+.content-image-panel:after{content:"";position:absolute;z-index:-1;left:-60px;bottom:-125px;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(30,151,244,.25),transparent 68%)}
+.content-image-panel-mark{width:58px;height:58px;display:grid;place-items:center;margin-bottom:26px;border:1px solid rgba(255,255,255,.24);border-radius:17px;background:rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.16);color:#b8e8ff;font-size:16px;font-weight:900;letter-spacing:-1.3px}
+.content-image-panel .section-kicker{color:#9cdfff;font-size:9px;letter-spacing:1.4px}
+.content-image-panel h3{max-width:320px;color:#fff;font-family:var(--display);font-size:clamp(22px,3vw,31px);line-height:1.2;letter-spacing:-.8px;margin:12px 0}
+.content-image-panel p{max-width:340px;color:#c6dced;font-size:12px;line-height:1.85;margin:0 0 20px}
+.content-image-panel .text-link{color:#fff;font-size:11px}
+.text-links-row{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px}
+@media(max-width:640px){.content-image-panel{min-height:255px;padding:25px;border-radius:18px}.content-image-panel-mark{margin-bottom:18px}.text-links-row{flex-direction:column;gap:13px}}
+@media(prefers-reduced-motion:reduce){.content-image-panel{scroll-behavior:auto}}
