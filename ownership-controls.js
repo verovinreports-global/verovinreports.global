@@ -292,37 +292,57 @@ if (loginForm) {
   loginForm.addEventListener("submit", async function (event) {
     event.preventDefault();
     if (!loginForm.reportValidity()) return;
-    const email = document.getElementById("owner-email").value.trim();
-    const password = document.getElementById("owner-password").value;
+
+    const accessCodeInput = document.getElementById("owner-access-code");
+    const accessCode = accessCodeInput ? accessCodeInput.value : "";
     loginButton.disabled = true;
-    loginButton.textContent = "Checking access…";
-    setStatus(loginStatus, "Signing in securely…", false);
+    loginButton.setAttribute("aria-busy", "true");
+    loginButton.innerHTML = "Checking access…";
+
+    setStatus(loginStatus, "Checking your access code securely…", false);
     try {
-      const { error } = await authClient.auth.signInWithPassword({ email: email, password: password });
-      if (error) throw error;
+      const response = await fetch(AUTH_URL + "/functions/v1/owner-code-login", {
+        method: "POST",
+        headers: {
+          "apikey": PUBLIC_KEY,
+          "Authorization": "Bearer " + PUBLIC_KEY,
+          "Content-Type": "application/json",
+          "Accept": "application/json"
+        },
+        body: JSON.stringify({ accessCode: accessCode }),
+        cache: "no-store"
+      });
+      const result = await response.json().catch(function () { return null; });
+      if (!response.ok || !result || result.success !== true || !result.session ||
+          typeof result.session.access_token !== "string" ||
+          typeof result.session.refresh_token !== "string") {
+        throw new Error(result && result.message ? result.message : "Access could not be verified. Please try again.");
+      }
+
+      const sessionResult = await authClient.auth.setSession({
+        access_token: result.session.access_token,
+        refresh_token: result.session.refresh_token
+      });
+      if (sessionResult.error) throw sessionResult.error;
+      if (accessCodeInput) accessCodeInput.value = "";
+
       const allowed = await loadEntries({ silent: false });
-      if (!allowed) throw new Error("This account does not have ownership access.");
+      if (!allowed) throw new Error("Access could not be verified. Please try again.");
       setStatus(loginStatus, "", false);
     } catch (error) {
+      await authClient.auth.signOut();
       setOwnerView(false);
-      setStatus(loginStatus, error.message === "Invalid login credentials"
-        ? "The email or password is incorrect."
-        : (error.message || "Sign-in failed. Please try again."), true);
+      const message = error && error.message === "The access code is incorrect."
+        ? "The access code is incorrect."
+        : (error && error.message === "Too many attempts. Please wait 15 minutes before trying again."
+          ? error.message
+          : "We couldn't unlock the workspace. Check your access code and try again.");
+      setStatus(loginStatus, message, true);
     } finally {
       loginButton.disabled = false;
+      loginButton.removeAttribute("aria-busy");
       loginButton.innerHTML = 'Unlock Ownership Controls <span>→</span>';
     }
-  });
-}
-
-const passwordToggle = document.getElementById("owner-password-toggle");
-if (passwordToggle) {
-  passwordToggle.addEventListener("click", function () {
-    const input = document.getElementById("owner-password");
-    const visible = input.type === "password";
-    input.type = visible ? "text" : "password";
-    passwordToggle.textContent = visible ? "Hide" : "Show";
-    passwordToggle.setAttribute("aria-label", visible ? "Hide password" : "Show password");
   });
 }
 
