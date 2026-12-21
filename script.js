@@ -310,163 +310,28 @@
     });
   }
 
-  // The owner selector opens after 18 logo clicks. The panel itself still requires owner sign-in.
-  (function installOwnerLogoTrigger() {
-    var brandLinks = document.querySelectorAll(".site-header .brand");
-    var storageKey = "vvg_owner_selector_clicks_v2";
-    var maxGapMs = 180000;
+  // Hidden owner selector: 18 quick clicks on the Business partnerships card on the For Business page.
+  (function installBusinessPartnershipTrigger() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll(".contact-info-card"));
+    var target = cards.find(function (card) {
+      var heading = card.querySelector("h3");
+      return heading && heading.textContent.trim().toLowerCase() === "business partnerships";
+    });
+    if (!target) return;
 
-    function readCounter() {
-      try {
-        var raw = localStorage.getItem(storageKey);
-        var record = raw ? JSON.parse(raw) : null;
-        if (!record || typeof record.count !== "number" || typeof record.startedAt !== "number") {
-          return { count: 0, startedAt: Date.now() };
-        }
-        if (Date.now() - record.startedAt > maxGapMs) return { count: 0, startedAt: Date.now() };
-        return record;
-      } catch (error) {
-        return { count: 0, startedAt: Date.now() };
+    var clickCount = 0;
+    var lastClickAt = 0;
+    var maxGapMs = 20000;
+    target.addEventListener("click", function (event) {
+      if (event.target && event.target.closest("a, button, input, select, textarea")) return;
+      var now = Date.now();
+      if (lastClickAt === 0 || now - lastClickAt > maxGapMs) clickCount = 0;
+      lastClickAt = now;
+      clickCount += 1;
+      if (clickCount >= 18) {
+        clickCount = 0;
+        window.location.assign("panel-selector.html");
       }
-    }
-
-    function saveCounter(record) {
-      try { localStorage.setItem(storageKey, JSON.stringify(record)); } catch (error) {}
-    }
-
-    function clearCounter() {
-      try { localStorage.removeItem(storageKey); } catch (error) {}
-    }
-
-    function openSelector() {
-      if (document.querySelector(".vvg-owner-selector-backdrop")) return;
-      var backdrop = document.createElement("div");
-      backdrop.className = "vvg-owner-selector-backdrop";
-      backdrop.setAttribute("role", "presentation");
-
-      var dialog = document.createElement("section");
-      dialog.className = "vvg-owner-selector-card";
-      dialog.setAttribute("role", "dialog");
-      dialog.setAttribute("aria-modal", "true");
-      dialog.setAttribute("aria-labelledby", "vvg-owner-selector-title");
-
-      var close = document.createElement("button");
-      close.className = "vvg-owner-selector-close";
-      close.type = "button";
-      close.setAttribute("aria-label", "Close panel selector");
-      close.textContent = "×";
-
-      var mark = document.createElement("div");
-      mark.className = "vvg-owner-selector-mark";
-      mark.setAttribute("aria-hidden", "true");
-      mark.textContent = "VV";
-
-      var eyebrow = document.createElement("span");
-      eyebrow.className = "section-kicker";
-      eyebrow.textContent = "VERO VIN GLOBAL · PRIVATE WORKSPACE";
-
-      var heading = document.createElement("h2");
-      heading.id = "vvg-owner-selector-title";
-      heading.textContent = "Choose your workspace";
-
-      var description = document.createElement("p");
-      description.textContent = "A private space to manage incoming vehicle requests and business enquiries.";
-
-      var actions = document.createElement("div");
-      actions.className = "vvg-owner-selector-actions";
-
-      var open = document.createElement("a");
-      open.className = "vvg-owner-workspace-link";
-      open.href = "ownership-controls.html";
-
-      var workspaceIcon = document.createElement("span");
-      workspaceIcon.className = "vvg-owner-workspace-icon";
-      workspaceIcon.setAttribute("aria-hidden", "true");
-      workspaceIcon.textContent = "▦";
-
-      var workspaceCopy = document.createElement("span");
-      workspaceCopy.className = "vvg-owner-workspace-copy";
-      var workspaceTitle = document.createElement("strong");
-      workspaceTitle.textContent = "Ownership Controls";
-      var workspaceSubtitle = document.createElement("small");
-      workspaceSubtitle.textContent = "Entries, enquiries and request statuses";
-      workspaceCopy.appendChild(workspaceTitle);
-      workspaceCopy.appendChild(workspaceSubtitle);
-
-      var workspaceArrow = document.createElement("span");
-      workspaceArrow.className = "vvg-owner-workspace-arrow";
-      workspaceArrow.setAttribute("aria-hidden", "true");
-      workspaceArrow.textContent = "↗";
-
-      open.appendChild(workspaceIcon);
-      open.appendChild(workspaceCopy);
-      open.appendChild(workspaceArrow);
-
-      var cancel = document.createElement("button");
-      cancel.className = "vvg-owner-selector-cancel";
-      cancel.type = "button";
-      cancel.textContent = "Maybe later";
-
-      function closeDialog() {
-        document.removeEventListener("keydown", onKeyDown);
-        backdrop.remove();
-      }
-      function onKeyDown(event) {
-        if (event.key === "Escape") closeDialog();
-      }
-
-      close.addEventListener("click", closeDialog);
-      cancel.addEventListener("click", closeDialog);
-      backdrop.addEventListener("click", function (event) {
-        if (event.target === backdrop) closeDialog();
-      });
-      document.addEventListener("keydown", onKeyDown);
-
-      actions.appendChild(open);
-      actions.appendChild(cancel);
-
-      var secureFoot = document.createElement("div");
-      secureFoot.className = "vvg-owner-selector-foot";
-      var secureFootIcon = document.createElement("span");
-      secureFootIcon.setAttribute("aria-hidden", "true");
-      secureFootIcon.textContent = "◆";
-      var secureFootText = document.createElement("span");
-      secureFootText.textContent = "Owner sign-in required · Private workspace";
-      secureFoot.appendChild(secureFootIcon);
-      secureFoot.appendChild(secureFootText);
-
-      dialog.appendChild(close);
-      dialog.appendChild(mark);
-      dialog.appendChild(eyebrow);
-      dialog.appendChild(heading);
-      dialog.appendChild(description);
-      dialog.appendChild(actions);
-      dialog.appendChild(secureFoot);
-      backdrop.appendChild(dialog);
-      document.body.appendChild(backdrop);
-      close.focus();
-    }
-
-    brandLinks.forEach(function (brand) {
-      brand.addEventListener("click", function (event) {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-
-        var counter = readCounter();
-        counter.count += 1;
-        saveCounter(counter);
-
-        var isHome = location.pathname.endsWith("/index.html") || location.pathname.endsWith("/");
-        if (counter.count >= 18) {
-          event.preventDefault();
-          clearCounter();
-          openSelector();
-          return;
-        }
-
-        // Preserve the logo's normal home navigation from inner pages.
-        // Once on the home page, prevent navigation so every click counts reliably.
-        if (isHome) event.preventDefault();
-      });
     });
   })();
 })();
