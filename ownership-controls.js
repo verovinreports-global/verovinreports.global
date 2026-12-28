@@ -3,6 +3,24 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const AUTH_URL = "https://zkptfqvvsbubabzxmemv.supabase.co";
 const PUBLIC_KEY = "sb_publishable_TPLoszTU2WlPF7bxjdOSXQ_KRiI8PyS";
 const OWNER_API = AUTH_URL + "/functions/v1/ownership-controls-api";
+
+function fetchWithTimeout(url, options, timeoutMs) {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const requestOptions = Object.assign({}, options || {});
+  const delay = Number(timeoutMs) > 0 ? Number(timeoutMs) : 15000;
+  let timer;
+  const timeout = new Promise(function (resolve, reject) {
+    timer = window.setTimeout(function () {
+      if (controller) controller.abort();
+      reject(new Error("Network request timed out. Please try again."));
+    }, delay);
+  });
+  if (controller) requestOptions.signal = controller.signal;
+  return Promise.race([fetch(url, requestOptions), timeout]).finally(function () {
+    window.clearTimeout(timer);
+  });
+}
+
 const authClient = createClient(AUTH_URL, PUBLIC_KEY, {
   auth: {
     persistSession: true,
@@ -89,7 +107,7 @@ async function getSessionOrThrow() {
 
 async function apiRequest(method, body) {
   const session = await getSessionOrThrow();
-  const response = await fetch(OWNER_API, {
+  const response = await fetchWithTimeout(OWNER_API, {
     method: method,
     headers: {
       "apikey": PUBLIC_KEY,
@@ -99,7 +117,7 @@ async function apiRequest(method, body) {
     },
     body: body ? JSON.stringify(body) : undefined,
     cache: "no-store"
-  });
+  }, 15000);
   const result = await response.json().catch(function () { return null; });
   if (response.status === 401 || response.status === 403) {
     await authClient.auth.signOut();
@@ -407,10 +425,12 @@ async function loadEntries(options) {
     if (!options.keepStatus) setStatus(loadStatus, "", false);
     return true;
   } catch (error) {
-    if (loginShell && dashboard && !dashboard.hidden) {
-      setOwnerView(false);
+    const dashboardWasVisible = Boolean(dashboard && !dashboard.hidden);
+    if (dashboardWasVisible) {
+      setStatus(loadStatus, error.message || "Entries could not be loaded. Please refresh and try again.", true);
+    } else if (!options.silent) {
+      setStatus(loginStatus, error.message || "Sign in to access this workspace.", true);
     }
-    if (!options.silent) setStatus(loginStatus, error.message || "Sign in to access this workspace.", true);
     return false;
   } finally {
     isLoading = false;
@@ -431,7 +451,7 @@ if (loginForm) {
 
     setStatus(loginStatus, "Checking your access code securely…", false);
     try {
-      const response = await fetch(AUTH_URL + "/functions/v1/owner-code-login", {
+      const response = await fetchWithTimeout(AUTH_URL + "/functions/v1/owner-code-login", {
         method: "POST",
         headers: {
           "apikey": PUBLIC_KEY,
@@ -441,7 +461,7 @@ if (loginForm) {
         },
         body: JSON.stringify({ accessCode: accessCode }),
         cache: "no-store"
-      });
+      }, 15000);
       const result = await response.json().catch(function () { return null; });
       if (!response.ok || !result || result.success !== true || !result.session ||
           typeof result.session.access_token !== "string" ||
