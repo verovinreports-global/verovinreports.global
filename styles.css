@@ -390,7 +390,6 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 .owner-finance-icon{display:grid;place-items:center;flex:0 0 33px;width:33px;height:33px;border-radius:11px;background:#eaf3ff;color:#1268c4;font-size:17px;font-weight:900}
 .finance-pkr .owner-finance-icon{background:#e7f8f1;color:#147b59}
 .finance-sales .owner-finance-icon{background:#f1edff;color:#6a50c9}
-.finance-whop .owner-finance-icon{background:#fff1e4;color:#a85b18}
 @media(max-width:1100px){.owner-finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .owner-finance-card>strong{display:block;margin:15px 0 7px;color:#071d3b;font-family:var(--display);font-size:clamp(24px,3vw,33px);letter-spacing:-.8px;line-height:1.2;overflow-wrap:anywhere}
 .owner-finance-card>small{display:block;color:#8a9aaf;font-size:10px;line-height:1.6}
