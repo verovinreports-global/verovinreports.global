@@ -15,8 +15,8 @@
         '<strong class="vvg-ny-greeting">🎉 HAPPY NEW YEAR 2027 🎊</strong>' +
         '<span class="vvg-ny-divider" aria-hidden="true">✦</span>' +
         '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">New Year 2027 arrives in</span>' +
-        '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00:00+05:00">Calculating…</time>' +
-        '<span class="vvg-ny-timezone">Pakistan Time · PKT</span>' +
+        '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00">Calculating…</time>' +
+        '<span class="vvg-ny-local-time">YOUR LOCAL TIME</span>' +
         '<span class="vvg-ny-confetti vvg-ny-confetti-right" aria-hidden="true">🎆 🎉</span>' +
       '</div>';
 
@@ -32,11 +32,12 @@
     var countdown = document.getElementById("vvg-new-year-countdown");
     var countdownLabel = document.getElementById("vvg-new-year-label");
     var greeting = ribbon.querySelector(".vvg-ny-greeting");
-    var newYearTimestamp = Date.parse("2027-01-01T00:00:00+05:00");
+    // Use each visitor's local calendar time: New Year starts at midnight in their own timezone.
+    var newYearDate = new Date(2027, 0, 1, 0, 0, 0, 0);
     var intervalId = null;
 
     function updateCountdown() {
-      var remaining = newYearTimestamp - Date.now();
+      var remaining = newYearDate.getTime() - Date.now();
       if (remaining <= 0) {
         countdownLabel.textContent = "The New Year is here!";
         countdown.textContent = "Welcome to 2027! 🎆";
@@ -50,13 +51,11 @@
       var hours = Math.floor((secondsTotal % 86400) / 3600);
       var minutes = Math.floor((secondsTotal % 3600) / 60);
       var seconds = secondsTotal % 60;
-      var parts = [];
+      function pad2(value) { return String(value).padStart(2, "0"); }
 
-      if (days > 0) parts.push(days + (days === 1 ? " day" : " days"));
-      if (days > 0 || hours > 0) parts.push(hours + (hours === 1 ? " hour" : " hours"));
-      parts.push(minutes + (minutes === 1 ? " minute" : " minutes"));
-      parts.push(seconds + (seconds === 1 ? " second" : " seconds"));
-      countdown.textContent = parts.join(" · ");
+      // Duration format only — never an AM/PM clock.
+      countdown.textContent = pad2(days) + "d : " + pad2(hours) + "h : " +
+        pad2(minutes) + "m : " + pad2(seconds) + "s";
     }
 
     updateCountdown();
