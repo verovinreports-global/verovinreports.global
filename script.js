@@ -4,17 +4,22 @@
   function installNewYearRibbon() {
     if (!document.body || document.getElementById("vvg-new-year-ribbon")) return;
 
-    var ribbon = document.createElement("div");
+    var ribbon = document.createElement("section");
     ribbon.id = "vvg-new-year-ribbon";
     ribbon.className = "vvg-new-year-ribbon";
     ribbon.setAttribute("role", "region");
-    ribbon.setAttribute("aria-label", "Happy New Year 2027 countdown");
+    ribbon.setAttribute("aria-label", "Vero Vin Global New Year 2027 celebration");
     ribbon.innerHTML =
       '<div class="vvg-new-year-content">' +
-        '<strong class="vvg-ny-greeting">HAPPY NEW YEAR 2027</strong>' +
-        '<span class="vvg-ny-divider" aria-hidden="true">•</span>' +
-        '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">COUNTDOWN</span>' +
-        '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00">Calculating…</time>' +
+        '<div class="vvg-ny-copy">' +
+          '<span class="vvg-ny-kicker">A NEW CHAPTER BEGINS</span>' +
+          '<strong class="vvg-ny-greeting">HAPPY NEW YEAR <span>2027</span></strong>' +
+          '<span class="vvg-ny-message">Wishing you a bright start to the year</span>' +
+        '</div>' +
+        '<div class="vvg-ny-timer-wrap">' +
+          '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">COUNTDOWN TO 2027</span>' +
+          '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00">Calculating…</time>' +
+        '</div>' +
       '</div>';
 
     document.body.insertBefore(ribbon, document.body.firstChild);
@@ -29,16 +34,15 @@
     var countdown = document.getElementById("vvg-new-year-countdown");
     var countdownLabel = document.getElementById("vvg-new-year-label");
     var greeting = ribbon.querySelector(".vvg-ny-greeting");
-    // Use each visitor's local calendar time: New Year starts at midnight in their own timezone.
     var newYearDate = new Date(2027, 0, 1, 0, 0, 0, 0);
     var intervalId = null;
 
     function updateCountdown() {
       var remaining = newYearDate.getTime() - Date.now();
       if (remaining <= 0) {
-        countdownLabel.textContent = "The New Year is here!";
+        countdownLabel.textContent = "CELEBRATING THE NEW YEAR";
         countdown.textContent = "WELCOME TO 2027";
-        greeting.textContent = "HAPPY NEW YEAR 2027!";
+        greeting.innerHTML = "HAPPY NEW YEAR <span>2027</span>";
         if (intervalId !== null) window.clearInterval(intervalId);
         return;
       }
@@ -49,15 +53,13 @@
       var minutes = Math.floor((secondsTotal % 3600) / 60);
       var seconds = secondsTotal % 60;
       function pad2(value) { return String(value).padStart(2, "0"); }
-
-      countdown.textContent = pad2(days) + "d : " + pad2(hours) + "h : " +
-        pad2(minutes) + "m : " + pad2(seconds) + "s";
+      countdown.textContent = pad2(days) + "d  " + pad2(hours) + "h  " +
+        pad2(minutes) + "m  " + pad2(seconds) + "s";
     }
 
     updateCountdown();
     intervalId = window.setInterval(updateCountdown, 1000);
   }
-
   installNewYearRibbon();
 
   function fetchWithTimeout(url, options, timeoutMs) {
@@ -81,7 +83,16 @@
     node.textContent = String(new Date().getFullYear());
   });
 
+  // A consistent report shortcut is available on every public page.
   var navToggle = document.querySelector(".nav-toggle");
+  if (navToggle && navToggle.parentElement && !document.querySelector(".header-report-cta")) {
+    var reportCta = document.createElement("a");
+    reportCta.className = "btn btn-primary header-report-cta";
+    reportCta.href = "index.html#vehicle-check";
+    reportCta.textContent = "Get a Report";
+    reportCta.setAttribute("aria-label", "Go to the vehicle report request form");
+    navToggle.parentElement.insertBefore(reportCta, navToggle);
+  }
   var nav = document.querySelector(".primary-nav");
   if (navToggle && nav) {
     navToggle.addEventListener("click", function () {
@@ -147,25 +158,139 @@
     var checkoutButton = form.querySelector('button[type="submit"]');
     var checkoutButtonLabel = checkoutButton ? checkoutButton.innerHTML : "";
     var isSubmittingVehicleRequest = false;
+    var progressTimer = null;
+    var progressStartedAt = 0;
+    var progressBar = null;
+    var progressValue = null;
+    var progressTitle = null;
+    var progressDetail = null;
+    var reportModal = null;
 
     function setVehicleStatus(message, kind) {
       status.textContent = message;
       status.hidden = false;
       status.classList.toggle("is-error", kind === "error");
-      status.scrollIntoView({
-        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-        block: "nearest"
-      });
     }
 
     function makeRequestId() {
-      if (window.crypto && typeof window.crypto.randomUUID === "function") {
-        return window.crypto.randomUUID();
-      }
-      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+      return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (ch) {
         var r = Math.random() * 16 | 0;
-        return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+        return (ch === "x" ? r : (r & 0x3 | 0x8)).toString(16);
       });
+    }
+
+    function ensureReportModal() {
+      if (reportModal) return reportModal;
+      reportModal = document.createElement("div");
+      reportModal.className = "vvg-report-modal";
+      reportModal.hidden = true;
+      reportModal.setAttribute("role", "dialog");
+      reportModal.setAttribute("aria-modal", "true");
+      reportModal.setAttribute("aria-labelledby", "vvg-report-modal-title");
+      reportModal.innerHTML =
+        '<div class="vvg-report-backdrop"></div>' +
+        '<section class="vvg-report-dialog" role="document">' +
+          '<div class="vvg-report-icon-wrap"><svg class="vvg-report-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 7h20l11 11v38H18z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M38 7v12h11M25 29h17M25 36h17M25 43h11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="45" cy="46" r="10" fill="#eaf8f0" stroke="#16965b" stroke-width="2.5"/><path d="m40 46 3.3 3.2 6.2-6.4" fill="none" stroke="#16965b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+          '<span class="vvg-report-eyebrow">VERO VIN GLOBAL</span>' +
+          '<h2 id="vvg-report-modal-title">Preparing your report request</h2>' +
+          '<p class="vvg-report-detail">We’re securely submitting your vehicle details and preparing the next step.</p>' +
+          '<div class="vvg-report-customer-details" hidden></div>' +
+          '<div class="vvg-report-progress-row"><span class="vvg-report-progress-label">Request progress</span><strong class="vvg-report-percent">0%</strong></div>' +
+          '<div class="vvg-report-progress-track" role="progressbar" aria-label="Request preparation progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span class="vvg-report-progress-fill"></span></div>' +
+          '<div class="vvg-report-modal-status" aria-live="polite">Please keep this window open for a moment.</div>' +
+          '<div class="vvg-report-success-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#e9f8ef"/><path d="m13 24 7 7 15-16" fill="none" stroke="#168c52" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+        '</section>';
+      document.body.appendChild(reportModal);
+      progressBar = reportModal.querySelector(".vvg-report-progress-fill");
+      progressValue = reportModal.querySelector(".vvg-report-percent");
+      progressTitle = reportModal.querySelector("#vvg-report-modal-title");
+      progressDetail = reportModal.querySelector(".vvg-report-detail");
+      return reportModal;
+    }
+
+    function openReportModal(email, country, vehicleType, identifier) {
+      var modal = ensureReportModal();
+      var details = modal.querySelector(".vvg-report-customer-details");
+      var maskedId = identifier.length > 4 ? "•••• " + identifier.slice(-4) : identifier;
+      details.innerHTML = '<span><small>Email</small><strong></strong></span><span><small>Market</small><strong></strong></span><span><small>Vehicle</small><strong></strong></span><span><small>Identifier</small><strong></strong></span>';
+      var values = [email, country, vehicleType, maskedId];
+      details.querySelectorAll("strong").forEach(function (node, index) { node.textContent = values[index]; });
+      details.hidden = false;
+      modal.hidden = false;
+      document.body.classList.add("vvg-report-modal-open");
+      modal.querySelector(".vvg-report-modal-status").textContent = "Please keep this window open for a moment.";
+      modal.querySelector(".vvg-report-success-mark").classList.remove("is-visible");
+      progressTitle.textContent = "Preparing your report request";
+      progressDetail.textContent = "We’re securely submitting your vehicle details and preparing the next step.";
+      modal.querySelector(".vvg-report-progress-label").textContent = "Request progress";
+      progressBar.style.width = "0%";
+      progressValue.textContent = "0%";
+      modal.querySelector(".vvg-report-progress-track").setAttribute("aria-valuenow", "0");
+      return modal;
+    }
+
+    function updateProgress(percent) {
+      var safePercent = Math.max(0, Math.min(100, Math.floor(percent)));
+      if (!progressBar || !progressValue || !reportModal) return;
+      progressBar.style.width = safePercent + "%";
+      progressValue.textContent = safePercent + "%";
+      reportModal.querySelector(".vvg-report-progress-track").setAttribute("aria-valuenow", String(safePercent));
+      if (safePercent >= 100) {
+        reportModal.querySelector(".vvg-report-progress-label").textContent = "Finalising request";
+        reportModal.querySelector(".vvg-report-modal-status").textContent = "Confirming your request details…";
+      }
+    }
+
+    function stopProgress() {
+      if (progressTimer !== null) window.clearInterval(progressTimer);
+      progressTimer = null;
+    }
+
+    function startProgress() {
+      progressStartedAt = Date.now();
+      stopProgress();
+      updateProgress(0);
+      progressTimer = window.setInterval(function () {
+        var elapsed = Date.now() - progressStartedAt;
+        updateProgress(Math.min(100, elapsed / 10000 * 100));
+        if (elapsed >= 10000) stopProgress();
+      }, 100);
+    }
+
+    function showRequestSuccess(reference) {
+      stopProgress();
+      updateProgress(100);
+      progressTitle.textContent = "Your request is ready";
+      progressDetail.textContent = "Your vehicle details have been received successfully. Continue to secure checkout to complete your order.";
+      reportModal.querySelector(".vvg-report-progress-label").textContent = "Request submitted";
+      reportModal.querySelector(".vvg-report-modal-status").textContent = reference ? "Reference: " + reference : "Opening secure checkout…";
+      reportModal.querySelector(".vvg-report-modal-status").classList.add("is-success");
+      reportModal.querySelector(".vvg-report-success-mark").classList.add("is-visible");
+      reportModal.querySelector(".vvg-report-icon-wrap").classList.add("is-success");
+    }
+
+    function showRequestError(message) {
+      stopProgress();
+      progressTitle.textContent = "We couldn’t submit your request";
+      progressDetail.textContent = message || "Please check your connection and try again. You won’t be sent to payment until the request is saved.";
+      reportModal.querySelector(".vvg-report-modal-status").textContent = "No payment has been started.";
+      reportModal.querySelector(".vvg-report-modal-status").classList.remove("is-success");
+      reportModal.querySelector(".vvg-report-progress-label").textContent = "Request not submitted";
+      reportModal.querySelector(".vvg-report-success-mark").classList.remove("is-visible");
+      var closeButton = reportModal.querySelector(".vvg-report-retry");
+      if (!closeButton) {
+        closeButton = document.createElement("button");
+        closeButton.type = "button";
+        closeButton.className = "vvg-report-retry";
+        closeButton.textContent = "Close and try again";
+        closeButton.addEventListener("click", function () {
+          reportModal.hidden = true;
+          document.body.classList.remove("vvg-report-modal-open");
+        });
+        reportModal.querySelector(".vvg-report-dialog").appendChild(closeButton);
+      }
+      closeButton.hidden = false;
     }
 
     form.addEventListener("submit", async function (event) {
@@ -186,17 +311,16 @@
 
       if (!form.dataset.requestId) form.dataset.requestId = makeRequestId();
       var requestId = form.dataset.requestId;
-
       isSubmittingVehicleRequest = true;
+      openReportModal(customerEmail, country, vehicleType, vehicleIdentifier);
+      startProgress();
       if (checkoutButton) {
         checkoutButton.disabled = true;
         checkoutButton.setAttribute("aria-busy", "true");
-        checkoutButton.textContent = "Submitting your request…";
+        checkoutButton.textContent = "Preparing your request…";
       }
-      setVehicleStatus("Submitting your vehicle details securely…");
 
       try {
-        // Save the request first, so the business has a record before checkout.
         var requestResponse = await fetchWithTimeout(checkoutEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -237,46 +361,49 @@
           "Checkout URL: " + checkoutUrl.toString()
         ].join("\n");
 
-        // The request is already saved. Email is best-effort so a delayed notifier cannot trap the customer on this page.
-        try {
-          var emailResponse = await fetchWithTimeout(web3FormsEndpoint, {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({
-              access_key: web3FormsAccessKey,
-              subject: "New Vero Vin Global Request — " + requestResult.requestReference,
-              from_name: "Vero Vin Global Website",
-              email: customerEmail,
-              replyto: customerEmail,
-              message: message,
-              "Customer email": customerEmail,
-              "Request reference": requestResult.requestReference,
-              "Vehicle country / market": country,
-              "Registration number / VIN": vehicleIdentifier,
-              "Identifier type": identifierType,
-              "Vehicle type": vehicleType,
-              "Payment status": "Pending",
-              "Submitted (UTC)": submittedAt,
-              "Checkout URL": checkoutUrl.toString(),
-              botcheck: false
-            })
-          }, 8000);
-          var emailResult = await emailResponse.json().catch(function () { return null; });
-          if (!emailResponse.ok || !emailResult || emailResult.success !== true) {
-            console.warn("Vehicle request saved, but its email notification did not complete.");
-          }
-        } catch (notificationError) {
-          console.warn("Vehicle request saved, but its email notification did not complete.");
-        }
+        // Notifications are best-effort; they must never hold up checkout.
+        fetchWithTimeout(web3FormsEndpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            access_key: web3FormsAccessKey,
+            subject: "New Vero Vin Global Request — " + requestResult.requestReference,
+            from_name: "Vero Vin Global Website",
+            email: customerEmail,
+            replyto: customerEmail,
+            message: message,
+            "Customer email": customerEmail,
+            "Request reference": requestResult.requestReference,
+            "Vehicle country / market": country,
+            "Registration number / VIN": vehicleIdentifier,
+            "Identifier type": identifierType,
+            "Vehicle type": vehicleType,
+            "Payment status": "Pending",
+            "Submitted (UTC)": submittedAt,
+            "Checkout URL": checkoutUrl.toString(),
+            botcheck: false
+          })
+        }, 8000).then(function (emailResponse) {
+          return emailResponse.json().then(function (emailResult) {
+            if (!emailResponse.ok || !emailResult || emailResult.success !== true) {
+              console.warn("Request saved; email notification did not complete.");
+            }
+          });
+        }).catch(function () {
+          console.warn("Request saved; email notification did not complete.");
+        });
 
-        setVehicleStatus("Your request has been received. Opening secure checkout…");
+        var remainingDisplayTime = Math.max(0, 10000 - (Date.now() - progressStartedAt));
+        if (remainingDisplayTime > 0) await new Promise(function (resolve) { window.setTimeout(resolve, remainingDisplayTime); });
+        updateProgress(100);
+        showRequestSuccess(requestResult.requestReference);
         if (checkoutButton) checkoutButton.textContent = "Request received ✓";
         window.setTimeout(function () {
           window.location.assign(checkoutUrl.toString());
-        }, 900);
+        }, 2000);
       } catch (error) {
         console.error("Vehicle request submission could not be completed.");
-        setVehicleStatus("We couldn't complete your request. Please check your connection and try again. You won't be redirected to payment until your request is submitted successfully.", "error");
+        showRequestError("Please check your connection and try again. Your request must be saved before checkout can open.");
         isSubmittingVehicleRequest = false;
         if (checkoutButton) {
           checkoutButton.disabled = false;
@@ -286,7 +413,6 @@
       }
     });
   }
-
   var marketSearch = document.querySelector("[data-country-search]");
   if (marketSearch) {
     marketSearch.addEventListener("input", function () {
