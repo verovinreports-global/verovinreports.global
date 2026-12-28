@@ -462,4 +462,3 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
   .vvg-ny-countdown{font-size:7px;padding:2px 3px}
 }
 @media(prefers-reduced-motion:reduce){.vvg-new-year-ribbon{animation:none!important}}
-}
