@@ -418,7 +418,7 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 .finance-usd .owner-finance-icon{background:#eaf3ff;color:#1268c4}
 
 
-/* Global Happy New Year 2027 ribbon with Pakistan-time live countdown. */
+/* Global Happy New Year 2027 ribbon with visitor-local live countdown. */
 .vvg-new-year-ribbon{
   position:sticky;top:0;z-index:1000;isolation:isolate;overflow:hidden;
   color:#fff;background:linear-gradient(110deg,#061832 0%,#0a3e78 25%,#096ac0 48%,#17265d 72%,#061832 100%);
@@ -442,7 +442,7 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
   font-variant-numeric:tabular-nums;letter-spacing:.12px;white-space:nowrap;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.12)
 }
-.vvg-ny-timezone{font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#bfeaff;white-space:nowrap}
+.vvg-ny-local-time{font-size:9px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#bfeaff;white-space:nowrap}
 .vvg-ny-confetti{position:absolute;top:50%;transform:translateY(-50%);font-size:18px;letter-spacing:4px;white-space:nowrap;pointer-events:none;animation:vvgNYFloat 3.8s ease-in-out infinite}
 .vvg-ny-confetti-left{left:0;animation-delay:-1.2s}
 .vvg-ny-confetti-right{right:0;animation-delay:-2.1s}
@@ -459,7 +459,7 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
   .vvg-ny-divider{display:none}
   .vvg-ny-countdown-label{font-size:10px}
   .vvg-ny-countdown{font-size:10px;padding:4px 8px}
-  .vvg-ny-timezone{font-size:8px;letter-spacing:.5px}
+  .vvg-ny-local-time{font-size:8px;letter-spacing:.5px}
   .vvg-ny-confetti{font-size:14px;letter-spacing:0}
   .vvg-ny-confetti-left{left:-5px;top:9px;transform:none}
   .vvg-ny-confetti-right{right:-5px;top:auto;bottom:3px;transform:none}
