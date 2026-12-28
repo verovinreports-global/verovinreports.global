@@ -162,8 +162,6 @@ function renderStats() {
   const usd = document.getElementById("company-balance-usd");
   const pkr = document.getElementById("company-balance-pkr");
   const sales = document.getElementById("company-completed-sales");
-  const whopBalance = document.getElementById("whop-available-balance-usd");
-  if (whopBalance) whopBalance.textContent = formatUsd(financialSummary.whopAvailableBalanceUsd);
   if (usd) usd.textContent = formatUsd(financialSummary.companyBalanceUsd);
   if (pkr) pkr.textContent = "PKR " + formatNumber(financialSummary.companyBalancePkr);
   if (sales) sales.textContent = String(financialSummary.completedSales);
