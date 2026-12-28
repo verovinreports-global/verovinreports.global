@@ -11,13 +11,10 @@
     ribbon.setAttribute("aria-label", "Happy New Year 2027 countdown");
     ribbon.innerHTML =
       '<div class="vvg-new-year-content">' +
-        '<span class="vvg-ny-confetti vvg-ny-confetti-left" aria-hidden="true">🎊 ✨</span>' +
-        '<strong class="vvg-ny-greeting">🎉 HAPPY NEW YEAR 2027 🎊</strong>' +
-        '<span class="vvg-ny-divider" aria-hidden="true">✦</span>' +
-        '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">New Year 2027 arrives in</span>' +
+        '<strong class="vvg-ny-greeting">🎉 HAPPY NEW YEAR 2027</strong>' +
+        '<span class="vvg-ny-divider" aria-hidden="true">•</span>' +
+        '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">IN</span>' +
         '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00">Calculating…</time>' +
-        '<span class="vvg-ny-local-time">YOUR LOCAL TIME</span>' +
-        '<span class="vvg-ny-confetti vvg-ny-confetti-right" aria-hidden="true">🎆 🎉</span>' +
       '</div>';
 
     document.body.insertBefore(ribbon, document.body.firstChild);
