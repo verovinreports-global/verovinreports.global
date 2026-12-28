@@ -466,7 +466,7 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 
 /* Vero Vin Global seasonal campaign: premium, restrained and responsive. */
 .vvg-new-year-ribbon{
-  position:relative;z-index:1001;isolation:isolate;overflow:hidden;
+  position:sticky;top:0;z-index:1001;isolation:isolate;overflow:hidden;
   color:#f9fbff;background:linear-gradient(112deg,#06152b 0%,#0a2a50 48%,#102e50 72%,#071a32 100%);
   border-bottom:1px solid rgba(222,187,111,.72);
   box-shadow:0 5px 18px rgba(4,19,39,.12)
