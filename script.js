@@ -53,7 +53,6 @@
       var seconds = secondsTotal % 60;
       function pad2(value) { return String(value).padStart(2, "0"); }
 
-      // Duration format only — never an AM/PM clock.
       countdown.textContent = pad2(days) + "d : " + pad2(hours) + "h : " +
         pad2(minutes) + "m : " + pad2(seconds) + "s";
     }
