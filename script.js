@@ -11,9 +11,9 @@
     ribbon.setAttribute("aria-label", "Happy New Year 2027 countdown");
     ribbon.innerHTML =
       '<div class="vvg-new-year-content">' +
-        '<strong class="vvg-ny-greeting">🎉 HAPPY NEW YEAR 2027</strong>' +
+        '<strong class="vvg-ny-greeting">HAPPY NEW YEAR 2027</strong>' +
         '<span class="vvg-ny-divider" aria-hidden="true">•</span>' +
-        '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">IN</span>' +
+        '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">COUNTDOWN</span>' +
         '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00">Calculating…</time>' +
       '</div>';
 
@@ -37,8 +37,8 @@
       var remaining = newYearDate.getTime() - Date.now();
       if (remaining <= 0) {
         countdownLabel.textContent = "The New Year is here!";
-        countdown.textContent = "Welcome to 2027! 🎆";
-        greeting.textContent = "🎆 HAPPY NEW YEAR 2027! 🎉";
+        countdown.textContent = "WELCOME TO 2027";
+        greeting.textContent = "HAPPY NEW YEAR 2027!";
         if (intervalId !== null) window.clearInterval(intervalId);
         return;
       }
