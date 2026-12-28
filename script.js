@@ -1,6 +1,70 @@
 (function () {
   "use strict";
 
+  function installNewYearRibbon() {
+    if (!document.body || document.getElementById("vvg-new-year-ribbon")) return;
+
+    var ribbon = document.createElement("div");
+    ribbon.id = "vvg-new-year-ribbon";
+    ribbon.className = "vvg-new-year-ribbon";
+    ribbon.setAttribute("role", "region");
+    ribbon.setAttribute("aria-label", "Happy New Year 2027 countdown");
+    ribbon.innerHTML =
+      '<div class="vvg-new-year-content">' +
+        '<span class="vvg-ny-confetti vvg-ny-confetti-left" aria-hidden="true">🎊 ✨</span>' +
+        '<strong class="vvg-ny-greeting">🎉 HAPPY NEW YEAR 2027 🎊</strong>' +
+        '<span class="vvg-ny-divider" aria-hidden="true">✦</span>' +
+        '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">New Year 2027 arrives in</span>' +
+        '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00:00+05:00">Calculating…</time>' +
+        '<span class="vvg-ny-timezone">Pakistan Time · PKT</span>' +
+        '<span class="vvg-ny-confetti vvg-ny-confetti-right" aria-hidden="true">🎆 🎉</span>' +
+      '</div>';
+
+    document.body.insertBefore(ribbon, document.body.firstChild);
+    document.documentElement.classList.add("vvg-new-year-active");
+
+    function updateRibbonOffset() {
+      document.documentElement.style.setProperty("--vvg-new-year-offset", ribbon.getBoundingClientRect().height + "px");
+    }
+    updateRibbonOffset();
+    window.addEventListener("resize", updateRibbonOffset, { passive: true });
+
+    var countdown = document.getElementById("vvg-new-year-countdown");
+    var countdownLabel = document.getElementById("vvg-new-year-label");
+    var greeting = ribbon.querySelector(".vvg-ny-greeting");
+    var newYearTimestamp = Date.parse("2027-01-01T00:00:00+05:00");
+    var intervalId = null;
+
+    function updateCountdown() {
+      var remaining = newYearTimestamp - Date.now();
+      if (remaining <= 0) {
+        countdownLabel.textContent = "The New Year is here!";
+        countdown.textContent = "Welcome to 2027! 🎆";
+        greeting.textContent = "🎆 HAPPY NEW YEAR 2027! 🎉";
+        if (intervalId !== null) window.clearInterval(intervalId);
+        return;
+      }
+
+      var secondsTotal = Math.floor(remaining / 1000);
+      var days = Math.floor(secondsTotal / 86400);
+      var hours = Math.floor((secondsTotal % 86400) / 3600);
+      var minutes = Math.floor((secondsTotal % 3600) / 60);
+      var seconds = secondsTotal % 60;
+      var parts = [];
+
+      if (days > 0) parts.push(days + (days === 1 ? " day" : " days"));
+      if (days > 0 || hours > 0) parts.push(hours + (hours === 1 ? " hour" : " hours"));
+      parts.push(minutes + (minutes === 1 ? " minute" : " minutes"));
+      parts.push(seconds + (seconds === 1 ? " second" : " seconds"));
+      countdown.textContent = parts.join(" · ");
+    }
+
+    updateCountdown();
+    intervalId = window.setInterval(updateCountdown, 1000);
+  }
+
+  installNewYearRibbon();
+
   function fetchWithTimeout(url, options, timeoutMs) {
     var controller = typeof AbortController === "function" ? new AbortController() : null;
     var requestOptions = Object.assign({}, options || {});
