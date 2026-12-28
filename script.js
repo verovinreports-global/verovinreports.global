@@ -221,6 +221,9 @@
       document.body.classList.add("vvg-report-modal-open");
       modal.querySelector(".vvg-report-modal-status").textContent = "Please keep this window open for a moment.";
       modal.querySelector(".vvg-report-success-mark").classList.remove("is-visible");
+      modal.querySelector(".vvg-report-modal-status").classList.remove("is-success");
+      var existingRetry = modal.querySelector(".vvg-report-retry");
+      if (existingRetry) existingRetry.hidden = true;
       progressTitle.textContent = "Preparing your report request";
       progressDetail.textContent = "We’re securely submitting your vehicle details and preparing the next step.";
       modal.querySelector(".vvg-report-progress-label").textContent = "Request progress";
