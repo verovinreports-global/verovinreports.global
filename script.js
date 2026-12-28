@@ -83,15 +83,17 @@
     node.textContent = String(new Date().getFullYear());
   });
 
-  // A consistent report shortcut is available on every public page.
+  // A consistent report shortcut is available beside the menu on pages with a shared header.
   var navToggle = document.querySelector(".nav-toggle");
-  if (navToggle && navToggle.parentElement && !document.querySelector(".header-report-cta")) {
+  var primaryNav = document.querySelector(".site-header .primary-nav");
+  var reportHeaderAnchor = navToggle || primaryNav;
+  if (reportHeaderAnchor && reportHeaderAnchor.parentElement && !document.querySelector(".header-report-cta")) {
     var reportCta = document.createElement("a");
     reportCta.className = "btn btn-primary header-report-cta";
     reportCta.href = "index.html#vehicle-check";
     reportCta.textContent = "Get a Report";
     reportCta.setAttribute("aria-label", "Go to the vehicle report request form");
-    navToggle.parentElement.insertBefore(reportCta, navToggle);
+    reportHeaderAnchor.parentElement.insertBefore(reportCta, reportHeaderAnchor);
   }
   var nav = document.querySelector(".primary-nav");
   if (navToggle && nav) {
