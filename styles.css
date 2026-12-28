@@ -509,9 +509,9 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 @media(prefers-reduced-motion:reduce){.vvg-new-year-ribbon{animation:none!important}}
 
 /* Consistent report action beside the menu button on every page. */
-.header-report-cta{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:42px;padding:0 15px!important;margin-left:auto;margin-right:10px;font-size:12px!important;letter-spacing:0;box-shadow:0 5px 14px rgba(19,111,218,.14)}
+.header-report-cta{display:none;align-items:center;justify-content:center;white-space:nowrap;min-height:42px;padding:0 15px!important;margin-left:auto;margin-right:10px;font-size:12px!important;letter-spacing:0;box-shadow:0 5px 14px rgba(19,111,218,.14)}
 .nav-wrap>.header-report-cta{flex-shrink:0}
-@media(max-width:640px){.header-report-cta{min-height:39px;padding:0 11px!important;margin-right:8px;font-size:11px!important}.nav-wrap{gap:0}}
+@media(max-width:760px){.header-report-cta{display:inline-flex;min-height:39px;padding:0 11px!important;margin-right:8px;font-size:11px!important}.nav-wrap{gap:0}}
 @media(max-width:360px){.header-report-cta{min-height:36px;padding:0 8px!important;font-size:10px!important;margin-right:6px}}
 
 /* Gentle, accessible request-progress modal that matches the site's existing palette. */
