@@ -1,5 +1,23 @@
 (function () {
   "use strict";
+
+  function fetchWithTimeout(url, options, timeoutMs) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var requestOptions = Object.assign({}, options || {});
+    var delay = Number(timeoutMs) > 0 ? Number(timeoutMs) : 12000;
+    var timer;
+    var timeout = new Promise(function (resolve, reject) {
+      timer = window.setTimeout(function () {
+        if (controller) controller.abort();
+        reject(new Error("Network request timed out."));
+      }, delay);
+    });
+    if (controller) requestOptions.signal = controller.signal;
+    return Promise.race([fetch(url, requestOptions), timeout]).finally(function () {
+      window.clearTimeout(timer);
+    });
+  }
+
   document.querySelectorAll("[data-year]").forEach(function (node) {
     node.textContent = String(new Date().getFullYear());
   });
@@ -120,7 +138,7 @@
 
       try {
         // Save the request first, so the business has a record before checkout.
-        var requestResponse = await fetch(checkoutEndpoint, {
+        var requestResponse = await fetchWithTimeout(checkoutEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
@@ -132,7 +150,7 @@
             requestId: requestId,
             website: websiteTrap
           })
-        });
+        }, 15000);
         var requestResult = await requestResponse.json().catch(function () { return null; });
         if (!requestResponse.ok || !requestResult || requestResult.success !== true ||
             typeof requestResult.requestReference !== "string" ||
@@ -160,32 +178,36 @@
           "Checkout URL: " + checkoutUrl.toString()
         ].join("\n");
 
-        // Web3Forms accepts JSON and custom fields; do not redirect until it confirms success.
-        var emailResponse = await fetch(web3FormsEndpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({
-            access_key: web3FormsAccessKey,
-            subject: "New Vero Vin Global Request — " + requestResult.requestReference,
-            from_name: "Vero Vin Global Website",
-            email: customerEmail,
-            replyto: customerEmail,
-            message: message,
-            "Customer email": customerEmail,
-            "Request reference": requestResult.requestReference,
-            "Vehicle country / market": country,
-            "Registration number / VIN": vehicleIdentifier,
-            "Identifier type": identifierType,
-            "Vehicle type": vehicleType,
-            "Payment status": "Pending",
-            "Submitted (UTC)": submittedAt,
-            "Checkout URL": checkoutUrl.toString(),
-            botcheck: false
-          })
-        });
-        var emailResult = await emailResponse.json().catch(function () { return null; });
-        if (!emailResponse.ok || !emailResult || emailResult.success !== true) {
-          throw new Error("notification_failed");
+        // The request is already saved. Email is best-effort so a delayed notifier cannot trap the customer on this page.
+        try {
+          var emailResponse = await fetchWithTimeout(web3FormsEndpoint, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              access_key: web3FormsAccessKey,
+              subject: "New Vero Vin Global Request — " + requestResult.requestReference,
+              from_name: "Vero Vin Global Website",
+              email: customerEmail,
+              replyto: customerEmail,
+              message: message,
+              "Customer email": customerEmail,
+              "Request reference": requestResult.requestReference,
+              "Vehicle country / market": country,
+              "Registration number / VIN": vehicleIdentifier,
+              "Identifier type": identifierType,
+              "Vehicle type": vehicleType,
+              "Payment status": "Pending",
+              "Submitted (UTC)": submittedAt,
+              "Checkout URL": checkoutUrl.toString(),
+              botcheck: false
+            })
+          }, 8000);
+          var emailResult = await emailResponse.json().catch(function () { return null; });
+          if (!emailResponse.ok || !emailResult || emailResult.success !== true) {
+            console.warn("Vehicle request saved, but its email notification did not complete.");
+          }
+        } catch (notificationError) {
+          console.warn("Vehicle request saved, but its email notification did not complete.");
         }
 
         setVehicleStatus("Your request has been received. Opening secure checkout…");
@@ -247,11 +269,11 @@
 
       try {
         // First save the enquiry so it appears in the private owner workspace.
-        var saveResponse = await fetch(enquiryEndpoint, {
+        var saveResponse = await fetchWithTimeout(enquiryEndpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({ name: name, email: email, topic: topic, message: message, website: trap })
-        });
+        }, 15000);
         var saveResult = await saveResponse.json().catch(function () { return null; });
         if (!saveResponse.ok || !saveResult || saveResult.success !== true ||
             typeof saveResult.requestReference !== "string") {
@@ -262,7 +284,7 @@
         var isTrapSubmission = saveResult.requestReference === "VVG-RECEIVED";
         if (!isTrapSubmission) {
           try {
-            var notificationResponse = await fetch("https://api.web3forms.com/submit", {
+            var notificationResponse = await fetchWithTimeout("https://api.web3forms.com/submit", {
               method: "POST",
               headers: { "Content-Type": "application/json", "Accept": "application/json" },
               body: JSON.stringify({
@@ -277,7 +299,7 @@
                 "Enquiry reference": saveResult.requestReference,
                 botcheck: false
               })
-            });
+            }, 8000);
             var notificationResult = await notificationResponse.json().catch(function () { return null; });
             if (!notificationResponse.ok || !notificationResult || notificationResult.success !== true) {
               console.warn("Email notification was not completed; the saved enquiry remains in the owner workspace.");
