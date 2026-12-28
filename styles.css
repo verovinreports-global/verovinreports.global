@@ -410,3 +410,9 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 .owner-delete-entry:hover{background:#ffeaea;border-color:#e5a0a4}
 .owner-delete-entry:disabled,.owner-confirm-payment:disabled{opacity:.65;cursor:wait}
 @media(max-width:760px){.owner-finance-grid{grid-template-columns:1fr}.owner-finance-card{padding:18px}.owner-payment-fields{grid-template-columns:1fr}.owner-payment-box{padding:12px}.owner-confirm-payment{width:100%}.owner-delete-entry{width:100%}}
+
+
+/* Consistency fixes for page classes used by the current HTML. */
+.team-lede{max-width:760px;margin:0 0 25px;color:#6b7c91;font-size:12px;line-height:1.85}
+.stat-total .owner-stat-icon{background:#eaf3ff;color:#1268c4}
+.finance-usd .owner-finance-icon{background:#eaf3ff;color:#1268c4}
