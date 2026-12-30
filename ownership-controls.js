@@ -43,7 +43,7 @@ const signOutButton = document.getElementById("owner-sign-out");
 
 let businessEnquiries = [];
 let vehicleRequests = [];
-let financialSummary = { completedSales: 0, companyBalanceUsd: 0, companyBalancePkr: 0 };
+let financialSummary = { completedSales: 0, companyBalanceUsd: 0, companyBalancePkr: 0, payoutBalanceUsd: 0, payoutAccountRisk: false, payoutBalanceRecordedAt: null };
 let currentFilter = "all";
 let isLoading = false;
 
@@ -165,6 +165,15 @@ function renderStats() {
   if (usd) usd.textContent = formatUsd(financialSummary.companyBalanceUsd);
   if (pkr) pkr.textContent = "PKR " + formatNumber(financialSummary.companyBalancePkr);
   if (sales) sales.textContent = String(financialSummary.completedSales);
+  const payoutBalance = document.getElementById("payout-balance-usd");
+  const payoutRisk = document.getElementById("owner-payout-risk");
+  const payoutRecorded = document.getElementById("payout-balance-recorded");
+  const payoutUsd = Number(financialSummary.payoutBalanceUsd || 0);
+  if (payoutBalance) payoutBalance.textContent = (payoutUsd < 0 ? "−$" : "$") + formatNumber(Math.abs(payoutUsd)) + " USD";
+  if (payoutRisk) payoutRisk.hidden = financialSummary.payoutAccountRisk !== true;
+  if (payoutRecorded) payoutRecorded.textContent = financialSummary.payoutBalanceRecordedAt
+    ? "Balance snapshot last saved " + formatDate(financialSummary.payoutBalanceRecordedAt) + " · not live-synced."
+    : "Owner-reported balance snapshot · not live-synced.";
 }
 
 function formatNumber(value) {
@@ -416,7 +425,7 @@ async function loadEntries(options) {
     vehicleRequests = Array.isArray(data.vehicleRequests) ? data.vehicleRequests : [];
     financialSummary = data.financialSummary && typeof data.financialSummary === "object"
       ? data.financialSummary
-      : { completedSales: 0, companyBalanceUsd: 0, companyBalancePkr: 0 };
+      : { completedSales: 0, companyBalanceUsd: 0, companyBalancePkr: 0, payoutBalanceUsd: 0, payoutAccountRisk: false, payoutBalanceRecordedAt: null };
     setOwnerView(true);
     renderStats();
     renderEntries();
