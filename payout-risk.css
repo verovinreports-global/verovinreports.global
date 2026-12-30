@@ -1,0 +1,10 @@
+.owner-payout-risk{display:flex;align-items:center;gap:14px;margin:16px 0 25px;padding:16px 18px;border:1px solid #f1c7c3;border-radius:15px;background:linear-gradient(115deg,#fff5f3,#fffafa);box-shadow:0 8px 24px rgba(133,36,29,.045);color:#842e28}
+.owner-payout-risk[hidden]{display:none!important}
+.owner-payout-risk-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:#ffe4e0;color:#bb332b;font-family:var(--display);font-size:22px;font-weight:900}
+.owner-payout-risk-copy{flex:1;min-width:0}
+.owner-payout-risk-copy>strong{display:block;font-family:var(--display);font-size:13px;line-height:1.4;color:#842e28}
+.owner-payout-risk-copy p{margin:4px 0 3px;font-size:11px;line-height:1.7;color:#7e403b}
+.owner-payout-risk-copy p strong{font-weight:900;color:#a5231c;white-space:nowrap}
+.owner-payout-risk-copy small{display:block;font-size:9px;line-height:1.6;color:#a16b67}
+.owner-payout-risk-status{flex-shrink:0;border:1px solid #f0c4c0;border-radius:100px;background:#ffebe8;padding:7px 10px;color:#a52d26;font-size:9px;font-weight:900;letter-spacing:.35px;text-transform:uppercase;white-space:nowrap}
+@media(max-width:560px){.owner-payout-risk{align-items:flex-start;gap:10px;padding:13px}.owner-payout-risk-icon{flex-basis:32px;width:32px;height:32px;font-size:19px}.owner-payout-risk-copy>strong{font-size:12px}.owner-payout-risk-copy p{font-size:10px}.owner-payout-risk-status{display:none}}
