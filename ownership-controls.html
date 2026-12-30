@@ -5,7 +5,7 @@
 <title>Ownership Controls | Vero Vin Global</title>
 <meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Private owner access for managing vehicle report requests and business enquiries.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261230b">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=20261230b"><link rel="stylesheet" href="payout-risk.css?v=20261230a">
 </head>
 <body class="owner-page">
 <header class="site-header"><div class="container nav-wrap">
@@ -43,6 +43,11 @@
 <article class="owner-finance-card finance-sales"><div class="owner-finance-label"><span class="owner-finance-icon">✓</span><span>Completed Sales</span></div><strong id="company-completed-sales">0</strong><small>Payment confirmations completed</small></article>
 
 </section>
+<section class="owner-payout-risk" id="owner-payout-risk" role="status" aria-live="polite" hidden>
+<div class="owner-payout-risk-icon" aria-hidden="true">!</div>
+<div class="owner-payout-risk-copy"><strong>Your payout account is at risk.</strong><p>Current payout balance: <strong id="payout-balance-usd">−$7.93 USD</strong>. Review your payout account and resolve the negative balance promptly.</p><small id="payout-balance-recorded">Owner-reported balance snapshot · not live-synced.</small></div>
+<span class="owner-payout-risk-status">Action required</span>
+</section>
 <div class="owner-entries-panel">
 <div class="owner-entries-heading"><div><h2>Entries</h2><p id="owner-last-refresh">Loading latest entries…</p></div><span class="owner-live-pill"><i></i> Owner view</span></div>
 <div class="owner-toolbar">
@@ -63,5 +68,5 @@
 </main>
 <footer class="site-footer owner-footer"><div class="container footer-bottom"><span>© <span data-year>2026</span> Vero Vin Global</span><a href="index.html">Return to website</a></div></footer>
 <script src="script.js?v=20261230a" defer></script>
-<script type="module" src="ownership-controls.js?v=20261228h"></script>
+<script type="module" src="ownership-controls.js?v=20261230i"></script>
 </body></html>
