@@ -503,7 +503,12 @@
           ? "Thank you. Your enquiry has been received."
           : "Thank you. Your enquiry has been received. Reference: " + saveResult.requestReference;
         contactForm.reset();
-        if (contactButton) contactButton.textContent = "Enquiry received ✓";
+        contactSending = false;
+        if (contactButton) {
+          contactButton.disabled = false;
+          contactButton.removeAttribute("aria-busy");
+          contactButton.textContent = "Send another enquiry →";
+        }
       } catch (error) {
         contactStatus.classList.add("is-error");
         contactStatus.textContent = error.message || "We couldn't submit your enquiry just now. Please try again.";
