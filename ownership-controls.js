@@ -167,13 +167,9 @@ function renderStats() {
   if (sales) sales.textContent = String(financialSummary.completedSales);
   const payoutBalance = document.getElementById("payout-balance-usd");
   const payoutRisk = document.getElementById("owner-payout-risk");
-  const payoutRecorded = document.getElementById("payout-balance-recorded");
   const payoutUsd = Number(financialSummary.payoutBalanceUsd || 0);
   if (payoutBalance) payoutBalance.textContent = (payoutUsd < 0 ? "−$" : "$") + formatNumber(Math.abs(payoutUsd)) + " USD";
   if (payoutRisk) payoutRisk.hidden = financialSummary.payoutAccountRisk !== true;
-  if (payoutRecorded) payoutRecorded.textContent = financialSummary.payoutBalanceRecordedAt
-    ? "Balance snapshot last saved " + formatDate(financialSummary.payoutBalanceRecordedAt) + " · not live-synced."
-    : "Owner-reported balance snapshot · not live-synced.";
 }
 
 function formatNumber(value) {
