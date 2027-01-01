@@ -3,6 +3,10 @@
 
   function installNewYearRibbon() {
     if (!document.body || document.getElementById("vvg-new-year-ribbon")) return;
+    if (document.body.classList.contains("owner-page")) return;
+
+    var today = new Date();
+    if (today < new Date(2027, 0, 1) || today >= new Date(2027, 0, 8)) return;
 
     var ribbon = document.createElement("section");
     ribbon.id = "vvg-new-year-ribbon";
@@ -16,10 +20,7 @@
           '<strong class="vvg-ny-greeting">HAPPY NEW YEAR <span>2027</span></strong>' +
           '<span class="vvg-ny-message">Wishing you a bright start to the year</span>' +
         '</div>' +
-        '<div class="vvg-ny-timer-wrap">' +
-          '<span class="vvg-ny-countdown-label" id="vvg-new-year-label">COUNTDOWN TO 2027</span>' +
-          '<time class="vvg-ny-countdown" id="vvg-new-year-countdown" datetime="2027-01-01T00:00">Calculating…</time>' +
-        '</div>' +
+        '<span class="vvg-ny-sparkle" aria-hidden="true">✦ &nbsp;✧ &nbsp;✦</span>' +
       '</div>';
 
     document.body.insertBefore(ribbon, document.body.firstChild);
@@ -30,35 +31,6 @@
     }
     updateRibbonOffset();
     window.addEventListener("resize", updateRibbonOffset, { passive: true });
-
-    var countdown = document.getElementById("vvg-new-year-countdown");
-    var countdownLabel = document.getElementById("vvg-new-year-label");
-    var greeting = ribbon.querySelector(".vvg-ny-greeting");
-    var newYearDate = new Date(2027, 0, 1, 0, 0, 0, 0);
-    var intervalId = null;
-
-    function updateCountdown() {
-      var remaining = newYearDate.getTime() - Date.now();
-      if (remaining <= 0) {
-        countdownLabel.textContent = "CELEBRATING THE NEW YEAR";
-        countdown.textContent = "WELCOME TO 2027";
-        greeting.innerHTML = "HAPPY NEW YEAR <span>2027</span>";
-        if (intervalId !== null) window.clearInterval(intervalId);
-        return;
-      }
-
-      var secondsTotal = Math.floor(remaining / 1000);
-      var days = Math.floor(secondsTotal / 86400);
-      var hours = Math.floor((secondsTotal % 86400) / 3600);
-      var minutes = Math.floor((secondsTotal % 3600) / 60);
-      var seconds = secondsTotal % 60;
-      function pad2(value) { return String(value).padStart(2, "0"); }
-      countdown.textContent = pad2(days) + "d  " + pad2(hours) + "h  " +
-        pad2(minutes) + "m  " + pad2(seconds) + "s";
-    }
-
-    updateCountdown();
-    intervalId = window.setInterval(updateCountdown, 1000);
   }
   installNewYearRibbon();
 
@@ -258,8 +230,8 @@
       updateProgress(0);
       progressTimer = window.setInterval(function () {
         var elapsed = Date.now() - progressStartedAt;
-        updateProgress(Math.min(100, elapsed / 10000 * 100));
-        if (elapsed >= 10000) stopProgress();
+        updateProgress(Math.min(90, elapsed / 1500 * 90));
+        if (elapsed >= 1500) stopProgress();
       }, 100);
     }
 
@@ -398,14 +370,14 @@
           console.warn("Request saved; email notification did not complete.");
         });
 
-        var remainingDisplayTime = Math.max(0, 10000 - (Date.now() - progressStartedAt));
+        var remainingDisplayTime = Math.max(0, 1500 - (Date.now() - progressStartedAt));
         if (remainingDisplayTime > 0) await new Promise(function (resolve) { window.setTimeout(resolve, remainingDisplayTime); });
         updateProgress(100);
         showRequestSuccess(requestResult.requestReference);
         if (checkoutButton) checkoutButton.textContent = "Request received ✓";
         window.setTimeout(function () {
           window.location.assign(checkoutUrl.toString());
-        }, 2000);
+        }, 1000);
       } catch (error) {
         console.error("Vehicle request submission could not be completed.");
         showRequestError("Please check your connection and try again. Your request must be saved before checkout can open.");
