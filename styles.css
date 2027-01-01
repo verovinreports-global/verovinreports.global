@@ -474,7 +474,7 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 .vvg-report-modal{position:fixed;inset:0;z-index:10050;display:grid;place-items:center;padding:18px}
 .vvg-report-backdrop{position:absolute;inset:0;background:rgba(5,20,40,.64);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:vvgModalFade .2s ease both}
 .vvg-report-dialog{position:relative;width:min(100%,440px);max-height:calc(100dvh - 36px);overflow:auto;padding:30px 28px 25px;text-align:center;background:#fff;border:1px solid #e2eaf3;border-radius:22px;box-shadow:0 24px 80px rgba(2,20,44,.28);animation:vvgModalRise .3s cubic-bezier(.2,.75,.25,1) both}
-.vvg-report-icon-wrap{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 16px;border-radius:20px;background:linear-gradient(145deg,#eef6ff,#f8fbff);border:1px solid #e0ecf9;color:#1676d2;transition:background .25s,border-color .25s}
+.vvg-report-icon-wrap{display:grid;place-items:center;width:78px;height:78px;margin:0 auto 16px;border-radius:22px;background:linear-gradient(145deg,#eef6ff,#f8fbff);border:1px solid #dbe9f8;color:#1676d2;box-shadow:0 8px 22px rgba(23,111,202,.08);transition:background .25s,border-color .25s,box-shadow .25s}
 .vvg-report-icon{width:48px;height:48px}
 .vvg-report-icon-wrap.is-success{background:#edf9f2;border-color:#c7ecd5;color:#178d51}
 .vvg-report-eyebrow{display:block;color:#3974b6;font-size:9px;letter-spacing:2px;font-weight:800;margin-bottom:8px}
@@ -485,9 +485,11 @@ main{animation:vvgPageIn .55s cubic-bezier(.2,.7,.2,1) both}
 .vvg-report-customer-details span{min-width:0;display:flex;flex-direction:column;gap:4px;padding:10px 11px;background:#f6f9fd;border:1px solid #e8eef5;border-radius:10px}
 .vvg-report-customer-details small{color:#8090a4;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.65px}
 .vvg-report-customer-details strong{overflow-wrap:anywhere;color:#203a58;font-size:11px;font-weight:750}
+.vvg-report-customer-details .vvg-report-detail-wide{grid-column:1/-1;background:linear-gradient(105deg,#f3fbf6,#f7fcf9);border-color:#d7efdf}
+.vvg-report-customer-details .vvg-report-detail-wide strong{color:#12683e;letter-spacing:.25px}
 .vvg-report-progress-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px;color:#52657d;font-size:11px}
-.vvg-report-percent{color:#1d70c9;font-size:13px;font-variant-numeric:tabular-nums}
-.vvg-report-progress-track{height:9px;overflow:hidden;border-radius:99px;background:#e8eef4;box-shadow:inset 0 1px 2px rgba(18,43,70,.08)}
+.vvg-report-percent{color:#16834c;font-size:13px;font-weight:850;font-variant-numeric:tabular-nums}
+.vvg-report-progress-track{height:10px;overflow:hidden;border-radius:99px;background:#e8f0eb;border:1px solid #dce8df;box-shadow:inset 0 1px 2px rgba(18,43,70,.08)}
 .vvg-report-progress-fill{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#12995a,#32c77a);box-shadow:0 0 12px rgba(36,184,105,.2);transition:width .1s linear}
 .vvg-report-modal-status{min-height:18px;margin:12px 0 0;color:#8391a3;font-size:10px;line-height:1.5}
 .vvg-report-modal-status.is-success{color:#16834c;font-weight:750}
