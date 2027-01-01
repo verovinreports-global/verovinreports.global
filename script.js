@@ -198,6 +198,8 @@
       modal.querySelector(".vvg-report-modal-status").classList.remove("is-success");
       var existingRetry = modal.querySelector(".vvg-report-retry");
       if (existingRetry) existingRetry.hidden = true;
+      var payNow = modal.querySelector(".vvg-report-pay-now");
+      if (payNow) payNow.hidden = true;
       progressTitle.textContent = "Preparing your report request";
       progressDetail.textContent = "We’re securely submitting your vehicle details and preparing the next step.";
       modal.querySelector(".vvg-report-progress-label").textContent = "Request progress";
@@ -230,21 +232,33 @@
       updateProgress(0);
       progressTimer = window.setInterval(function () {
         var elapsed = Date.now() - progressStartedAt;
-        updateProgress(Math.min(90, elapsed / 1500 * 90));
-        if (elapsed >= 1500) stopProgress();
+        updateProgress(Math.min(99, elapsed / 10000 * 99));
+        if (elapsed >= 10000) stopProgress();
       }, 100);
     }
 
-    function showRequestSuccess(reference) {
+    function showRequestSuccess(reference, checkoutUrl) {
       stopProgress();
       updateProgress(100);
-      progressTitle.textContent = "Your request is ready";
-      progressDetail.textContent = "Your vehicle details have been received successfully. Continue to secure checkout to complete your order.";
-      reportModal.querySelector(".vvg-report-progress-label").textContent = "Request submitted";
-      reportModal.querySelector(".vvg-report-modal-status").textContent = reference ? "Reference: " + reference : "Opening secure checkout…";
+      progressTitle.textContent = "Request received — complete payment";
+      progressDetail.textContent = "Please complete your payment. Your report will be delivered to your registered email within 1–2 hours after payment is confirmed.";
+      reportModal.querySelector(".vvg-report-progress-label").textContent = "Request complete — payment required";
+      reportModal.querySelector(".vvg-report-modal-status").textContent =
+        (reference ? "Reference: " + reference + ". " : "") + "Opening secure checkout…";
       reportModal.querySelector(".vvg-report-modal-status").classList.add("is-success");
       reportModal.querySelector(".vvg-report-success-mark").classList.add("is-visible");
       reportModal.querySelector(".vvg-report-icon-wrap").classList.add("is-success");
+
+      var payNow = reportModal.querySelector(".vvg-report-pay-now");
+      if (!payNow) {
+        payNow = document.createElement("a");
+        payNow.className = "vvg-report-pay-now";
+        payNow.textContent = "Pay now →";
+        payNow.setAttribute("aria-label", "Proceed to secure payment");
+        reportModal.querySelector(".vvg-report-dialog").appendChild(payNow);
+      }
+      payNow.href = checkoutUrl;
+      payNow.hidden = false;
     }
 
     function showRequestError(message) {
@@ -370,10 +384,10 @@
           console.warn("Request saved; email notification did not complete.");
         });
 
-        var remainingDisplayTime = Math.max(0, 1500 - (Date.now() - progressStartedAt));
+        var remainingDisplayTime = Math.max(0, 10000 - (Date.now() - progressStartedAt));
         if (remainingDisplayTime > 0) await new Promise(function (resolve) { window.setTimeout(resolve, remainingDisplayTime); });
         updateProgress(100);
-        showRequestSuccess(requestResult.requestReference);
+        showRequestSuccess(requestResult.requestReference, checkoutUrl.toString());
         if (checkoutButton) checkoutButton.textContent = "Request received ✓";
         window.setTimeout(function () {
           window.location.assign(checkoutUrl.toString());
