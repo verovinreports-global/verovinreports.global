@@ -190,7 +190,7 @@
         ? "Registration number"
         : identifierType === "vin"
           ? "Vehicle VIN"
-          : "Not sure";
+          : "Help me choose";
       details.innerHTML =
         '<span><small>Email address</small><strong></strong></span>' +
         '<span><small>Country / market</small><strong></strong></span>' +
