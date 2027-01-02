@@ -165,7 +165,7 @@
       reportModal.innerHTML =
         '<div class="vvg-report-backdrop"></div>' +
         '<section class="vvg-report-dialog" role="document">' +
-          '<div class="vvg-report-icon-wrap"><svg class="vvg-report-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M18 7h20l11 11v38H18z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/><path d="M38 7v12h11M25 29h17M25 36h17M25 43h11" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="45" cy="46" r="10" fill="#eaf8f0" stroke="#16965b" stroke-width="2.5"/><path d="m40 46 3.3 3.2 6.2-6.4" fill="none" stroke="#16965b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
+          '<div class="vvg-report-icon-wrap"><svg class="vvg-report-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M17 8h23l9 9v39H17z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><path d="M40 8v10h9M25 29h16M25 37h16M25 45h10" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></div>' +
           '<span class="vvg-report-eyebrow">VEHICLE HISTORY REPORT</span>' +
           '<h2 id="vvg-report-modal-title">Preparing your vehicle report</h2>' +
           '<p class="vvg-report-detail">We’re reviewing the details you entered and preparing your report order. Please keep this window open.</p>' +
@@ -210,10 +210,8 @@
       modal.querySelector(".vvg-report-icon-wrap").classList.remove("is-success");
       var existingRetry = modal.querySelector(".vvg-report-retry");
       if (existingRetry) existingRetry.hidden = true;
-      var payNow = modal.querySelector(".vvg-report-pay-now");
-      if (payNow) payNow.hidden = true;
-      progressTitle.textContent = "Preparing your vehicle report";
-      progressDetail.textContent = "We’re reviewing the details you entered and preparing your report order. Please keep this window open.";
+      progressTitle.textContent = "Generating your vehicle history report";
+      progressDetail.textContent = "Your vehicle details are being processed. Please keep this window open while your report is prepared.";
       modal.querySelector(".vvg-report-progress-label").textContent = "Report preparation";
       progressBar.style.width = "0%";
       progressValue.textContent = "0%";
@@ -237,14 +235,14 @@
         progressLabel.textContent = "Reviewing your details";
         statusLine.textContent = "Reviewing your vehicle details…";
       } else if (safePercent < 65) {
-        progressLabel.textContent = "Processing vehicle information";
-        statusLine.textContent = "Processing the details you submitted…";
+        progressLabel.textContent = "Reviewing vehicle history";
+        statusLine.textContent = "Reviewing the details you submitted…";
       } else if (safePercent < 90) {
-        progressLabel.textContent = "Preparing your report order";
-        statusLine.textContent = "Preparing the next step for your report…";
+        progressLabel.textContent = "Compiling report details";
+        statusLine.textContent = "Compiling available vehicle-history details…";
       } else {
-        progressLabel.textContent = "Finalising your request";
-        statusLine.textContent = "Finalising your request…";
+        progressLabel.textContent = "Finalising your report";
+        statusLine.textContent = "Finishing your report…";
       }
     }
 
@@ -259,33 +257,23 @@
       updateProgress(0);
       progressTimer = window.setInterval(function () {
         var elapsed = Date.now() - progressStartedAt;
-        updateProgress(Math.min(99, elapsed / 10000 * 99));
-        if (elapsed >= 10000) stopProgress();
+        updateProgress(Math.min(99, elapsed / 15000 * 99));
+        if (elapsed >= 15000) stopProgress();
       }, 100);
     }
 
-    function showRequestSuccess(reference, checkoutUrl) {
+    function showRequestSuccess(reference) {
       stopProgress();
       updateProgress(100);
-      progressTitle.textContent = "Your report request is ready — complete payment";
-      progressDetail.textContent = "Please complete your payment. Your report will be delivered to your registered email within 1–2 hours after payment is confirmed.";
-      reportModal.querySelector(".vvg-report-progress-label").textContent = "Report preparation complete";
+      progressTitle.textContent = "Your vehicle report is ready";
+      progressDetail.textContent = "Complete payment to receive your vehicle history report by email within 1–2 hours.";
+      reportModal.querySelector(".vvg-report-progress-label").textContent = "Report ready — payment required";
       reportModal.querySelector(".vvg-report-modal-status").textContent =
         (reference ? "Reference: " + reference + ". " : "") + "Opening secure checkout…";
       reportModal.querySelector(".vvg-report-modal-status").classList.add("is-success");
       reportModal.querySelector(".vvg-report-success-mark").classList.add("is-visible");
       reportModal.querySelector(".vvg-report-icon-wrap").classList.add("is-success");
 
-      var payNow = reportModal.querySelector(".vvg-report-pay-now");
-      if (!payNow) {
-        payNow = document.createElement("a");
-        payNow.className = "vvg-report-pay-now";
-        payNow.textContent = "Pay now →";
-        payNow.setAttribute("aria-label", "Proceed to secure payment");
-        reportModal.querySelector(".vvg-report-dialog").appendChild(payNow);
-      }
-      payNow.href = checkoutUrl;
-      payNow.hidden = false;
     }
 
     function showRequestError(message) {
@@ -411,14 +399,14 @@
           console.warn("Request saved; email notification did not complete.");
         });
 
-        var remainingDisplayTime = Math.max(0, 10000 - (Date.now() - progressStartedAt));
+        var remainingDisplayTime = Math.max(0, 15000 - (Date.now() - progressStartedAt));
         if (remainingDisplayTime > 0) await new Promise(function (resolve) { window.setTimeout(resolve, remainingDisplayTime); });
         updateProgress(100);
-        showRequestSuccess(requestResult.requestReference, checkoutUrl.toString());
+        showRequestSuccess(requestResult.requestReference);
         if (checkoutButton) checkoutButton.textContent = "Request received ✓";
         window.setTimeout(function () {
           window.location.assign(checkoutUrl.toString());
-        }, 1000);
+        }, 3000);
       } catch (error) {
         console.error("Vehicle request submission could not be completed.");
         showRequestError("Please check your connection and try again. Your request must be saved before checkout can open.");
